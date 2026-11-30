@@ -28,7 +28,8 @@ Status legend:
 | Admin portal + exception queue | Implemented | |
 | Billing | Implemented behind flag | `BILLING_ENABLED=false` — **launch-blocked** for charging |
 | Demo seed | Implemented | Fictional data only |
-| Deployment config | Implemented | Dockerfile, compose (optional Postgres) |
+| Deployment config | Implemented | Dockerfile, compose (optional Postgres), `netlify.toml`, GitHub Actions CI |
+| Netlify deploy previews | Launch-blocked / unsuitable as primary host | Three existing Netlify sites failed preview; SQLite needs writable durable disk — use Docker/Fly/Vercel+volume or Postgres. Netlify `/tmp` fallback is ephemeral only. |
 | Production Postgres adapter | Launch-blocked / reversible | Schema is SQLite-first; Postgres URL path documented as future swap |
 | Live Lob mailing | Launch-blocked | App refuses non-`test_` keys |
 | Stripe live checkout | Launch-blocked | Flag + credentials required |

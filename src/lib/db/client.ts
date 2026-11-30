@@ -10,9 +10,17 @@ declare global {
   var __agaDb: ReturnType<typeof createDb> | undefined;
 }
 
+function dataRoot(): string {
+  // Netlify/Lambda: only /tmp is writable (ephemeral). Prefer durable hosts for real data.
+  if (process.env.NETLIFY === "true" || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    return path.join("/tmp", "aga-dispute-desk");
+  }
+  return path.join(/*turbopackIgnore: true*/ process.cwd(), "data");
+}
+
 function createDb() {
   const env = getEnv();
-  const dbPath = path.resolve(/*turbopackIgnore: true*/ process.cwd(), "data", path.basename(env.DATABASE_PATH));
+  const dbPath = path.join(dataRoot(), path.basename(env.DATABASE_PATH));
   fs.mkdirSync(path.dirname(dbPath), { recursive: true });
   const sqlite = new Database(dbPath);
   sqlite.pragma("journal_mode = WAL");

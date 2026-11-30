@@ -10,7 +10,11 @@ export type StoredDocument = {
 };
 
 function rootDir(): string {
-  const dir = path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "documents");
+  const base =
+    process.env.NETLIFY === "true" || process.env.AWS_LAMBDA_FUNCTION_NAME
+      ? path.join("/tmp", "aga-dispute-desk")
+      : path.join(/*turbopackIgnore: true*/ process.cwd(), "data");
+  const dir = path.join(base, "documents");
   fs.mkdirSync(dir, { recursive: true });
   return dir;
 }
