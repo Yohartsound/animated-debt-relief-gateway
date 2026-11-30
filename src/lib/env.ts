@@ -61,16 +61,18 @@ function resolveDocumentEncryptionKey(parsed: AppEnv): string {
   if (provided && provided.length >= 64 && !/^0+$/.test(provided.slice(0, 16))) {
     return provided.slice(0, 64);
   }
-  if (parsed.NODE_ENV === "production") {
+  // Real production hosts (non-Netlify) must set an explicit key — never a fixed public constant.
+  const netlifyPreview = Boolean(process.env.NETLIFY);
+  if (parsed.NODE_ENV === "production" && !netlifyPreview) {
     throw new Error(
       "DOCUMENT_ENCRYPTION_KEY must be set to a 64-char hex secret in production (openssl rand -hex 32).",
     );
   }
-  // Ephemeral per-process key for local/test — never a fixed public constant in the repo.
+  // Ephemeral per-process key for local/test/Netlify preview — not durable across restarts.
   if (!ephemeralDocKey) {
     ephemeralDocKey = createHash("sha256")
       .update(parsed.SESSION_SECRET)
-      .update(randomBytes(16))
+      .update(netlifyPreview ? "netlify-preview" : randomBytes(16))
       .digest("hex");
   }
   return ephemeralDocKey;

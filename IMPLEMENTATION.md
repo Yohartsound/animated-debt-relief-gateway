@@ -23,7 +23,7 @@ Status legend: **Implemented** · **Tested** · **Provider-connected** · **Simu
 
 | Phase | Status |
 | --- | --- |
-| 1 Infra / deploy | Implemented (local); Launch-blocked live Supabase/Vercel |
+| 1 Infra / deploy | Implemented (local); Launch-blocked live Supabase/Vercel; **Netlify deploy-previews fail / unsuitable** (prefer Vercel; disconnect unused Netlify sites) |
 | 2 Free SOL checker | Implemented, Tested (now 51 jurisdictions) |
 | 3 Document analyzers | Implemented (demo/OpenAI) |
 | 4 Prioritization | Implemented, Tested |

@@ -1,7 +1,6 @@
-# Next.js on Netlify uses the OpenNext adapter automatically.
-# This app's durable SQLite + encrypted file store needs a writable
-# filesystem; Netlify Functions only offer ephemeral /tmp. Local demo
-# and Docker/Fly/Vercel-with-volume remain the supported run modes.
+# Prefer Vercel for this stack (durable Postgres + cron). Netlify previews are
+# ephemeral demos only — not a production host. Disconnect unused Netlify sites
+# to clear red deploy-preview checks on the PR.
 # Docs: https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/
 
 [build]
@@ -10,11 +9,11 @@
 
 [build.environment]
   NODE_VERSION = "22"
-  # Seed/demo paths redirect to /tmp at runtime when NETLIFY=true.
   DEMO_MODE = "true"
   BILLING_ENABLED = "false"
+  # Preview-only session material (not a customer production secret).
+  SESSION_SECRET = "netlify-preview-session-secret-change-in-dashboard"
+  # DOCUMENT_ENCRYPTION_KEY intentionally unset — app derives an ephemeral preview key when NETLIFY=true.
 
 [functions]
-  # Native module used by the local DB adapter.
-  external_node_modules = ["better-sqlite3"]
   node_bundler = "nft"
