@@ -41,8 +41,10 @@ async function createDb(): Promise<AppDb> {
     return drizzlePg(client, { schema });
   }
 
-  // Local / worker VM: in-memory Postgres-compatible DB (no Docker, no paid keys)
-  const pglite = new PGlite();
+  // Local / worker VM: file-backed PGlite so migrate/seed/dev/start share one DB
+  const dataDir = path.join(process.cwd(), "data", "pglite");
+  fs.mkdirSync(path.dirname(dataDir), { recursive: true });
+  const pglite = new PGlite(dataDir);
   await applyMigrations(async (sqlText) => {
     await pglite.exec(sqlText);
   });
