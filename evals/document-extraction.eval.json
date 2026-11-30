@@ -1,0 +1,36 @@
+{
+  "name": "aga-document-extraction",
+  "description": "Eval set for dispute document classification. Run against mockExtract locally; against OpenAI when OPENAI_API_KEY is set.",
+  "cases": [
+    {
+      "id": "collection-notice-1",
+      "fileName": "acme-collection-notice.txt",
+      "textHint": "This is a collection notice from Acme Recovery demanding payment.",
+      "expectClassification": "collection_notice"
+    },
+    {
+      "id": "credit-report-1",
+      "fileName": "experian-credit-report-excerpt.txt",
+      "textHint": "Credit bureau report listing disputed medical collection trade line.",
+      "expectClassification": "credit_report"
+    },
+    {
+      "id": "validation-1",
+      "fileName": "debt-validation-response.txt",
+      "textHint": "Validation letter enclosing account chain of title.",
+      "expectClassification": "validation_letter"
+    },
+    {
+      "id": "payment-1",
+      "fileName": "payment-receipt.txt",
+      "textHint": "Payment receipt for $50 partial payment.",
+      "expectClassification": "payment_record"
+    },
+    {
+      "id": "other-1",
+      "fileName": "random-notes.txt",
+      "textHint": "Grocery list and weekend plans.",
+      "expectClassification": "other"
+    }
+  ]
+}

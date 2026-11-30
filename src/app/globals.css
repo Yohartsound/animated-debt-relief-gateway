@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+:root {
+  --cream: #f7f3ea;
+  --cream-deep: #ebe4d4;
+  --green: #1f6b4a;
+  --green-soft: #2f8f64;
+  --green-mist: #d8ebe1;
+  --charcoal: #1c1f1d;
+  --ink: #2a2e2b;
+  --muted: #5c655f;
+  --line: #d5cdc0;
+  --danger: #9b2c2c;
+  --warning: #8a6d1f;
+  --surface: #fffdf8;
+  --shadow: 0 18px 50px rgba(28, 31, 29, 0.08);
+  --radius: 18px;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Figtree", "Segoe UI", sans-serif;
+}
+
+@theme inline {
+  --color-cream: var(--cream);
+  --color-cream-deep: var(--cream-deep);
+  --color-green: var(--green);
+  --color-green-soft: var(--green-soft);
+  --color-green-mist: var(--green-mist);
+  --color-charcoal: var(--charcoal);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-danger: var(--danger);
+  --color-surface: var(--surface);
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-display);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--font-body);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(47, 143, 100, 0.16), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(215, 196, 150, 0.35), transparent 50%),
+    linear-gradient(180deg, var(--cream) 0%, #f3eee3 45%, var(--cream-deep) 100%);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.brand-mark {
+  font-family: var(--font-display);
+  font-weight: 620;
+  letter-spacing: -0.03em;
+}
+
+.panel {
+  background: color-mix(in srgb, var(--surface) 92%, white);
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid transparent;
+  font-weight: 600;
+  transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn-primary {
+  background: var(--green);
+  color: white;
+  box-shadow: 0 10px 24px rgba(31, 107, 74, 0.28);
+}
+
+.btn-primary:hover {
+  background: var(--green-soft);
+}
+
+.btn-secondary {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--charcoal) 18%, transparent);
+  color: var(--charcoal);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: white;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.field input,
+.field select,
+.field textarea {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 12px;
+  padding: 0.7rem 0.85rem;
+  color: var(--charcoal);
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: 2px solid color-mix(in srgb, var(--green) 35%, transparent);
+  border-color: var(--green-soft);
+}
+
+.fade-up {
+  animation: fadeUp 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fade-up-delay {
+  animation: fadeUp 900ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.drift {
+  animation: drift 12s ease-in-out infinite alternate;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(12px, -10px, 0) scale(1.03);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up,
+  .fade-up-delay,
+  .drift,
+  .btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}
