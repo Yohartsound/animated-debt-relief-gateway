@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { BrandLink } from "@/components/ui";
+import { listSolStates } from "@/lib/legal/sol-rules";
+
+const SOL_STATES = listSolStates();
 
 type SolResult = {
   stateName: string;
@@ -62,9 +65,9 @@ export default function SolCheckerPage() {
         <label className="field">
           <span>State</span>
           <select name="state" required defaultValue="CA">
-            {["CA", "NY", "TX", "FL", "IL", "PA", "OH", "GA", "NC", "NJ"].map((s) => (
-              <option key={s} value={s}>
-                {s}
+            {SOL_STATES.map((s) => (
+              <option key={s.state} value={s.state}>
+                {s.state} — {s.stateName}
               </option>
             ))}
           </select>

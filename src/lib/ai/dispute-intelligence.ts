@@ -120,7 +120,7 @@ function rulesEngine(input: AnalyzeInput): DisputeAnalysisResult {
 export async function analyzeDispute(input: AnalyzeInput): Promise<DisputeAnalysisResult> {
   const baseline = rulesEngine(input);
 
-  if (aiProviderStatus() === "mock") {
+  if (aiProviderStatus() === "demo") {
     return baseline;
   }
 

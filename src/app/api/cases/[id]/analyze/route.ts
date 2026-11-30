@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { analyzeDispute } from "@/lib/ai/dispute-intelligence";
 import { prioritizeDispute } from "@/lib/ai/prioritization";
+import {
+  detectDisputeOpportunities,
+  extractEvidenceFromDocuments,
+} from "@/lib/ai/evidence";
 import { audit } from "@/lib/audit";
 import { AuthError, requireUser } from "@/lib/auth/session";
 import { ensureBooted } from "@/lib/boot";
@@ -65,7 +69,26 @@ export async function POST(
           : null,
     });
 
-    const combined = { ...analysis, prioritization };
+    const extractions = await extractEvidenceFromDocuments(
+      docs.map((d) => ({
+        id: d.id,
+        name: d.originalName,
+        text: JSON.stringify(d.extractionJson ?? {}),
+      })),
+      user.id,
+    );
+    const opportunities = detectDisputeOpportunities({
+      disputeType: c.disputeType,
+      hasAccountRef: Boolean(c.accountReference),
+      extractions,
+      summary: c.summary,
+      solStatus:
+        typeof (c.strategyJson as { solStatus?: string } | null)?.solStatus === "string"
+          ? (c.strategyJson as { solStatus?: string }).solStatus
+          : null,
+    });
+
+    const combined = { ...analysis, prioritization, opportunities, evidence: extractions };
     const analysisId = id("anl");
     await db.insert(disputeAnalyses).values({
       id: analysisId,
@@ -86,6 +109,7 @@ export async function POST(
           strategySummary: analysis.strategySummary,
           citationIds: analysis.citationIds,
           prioritization,
+          opportunities,
         },
         updatedAt: new Date().toISOString(),
         status: analysis.needsHumanReview ? "exception" : c.status,

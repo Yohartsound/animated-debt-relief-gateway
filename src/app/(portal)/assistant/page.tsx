@@ -9,7 +9,7 @@ export default function AssistantPage() {
         <p className="mt-2 max-w-2xl text-muted">
           Ask about case status and next steps in plain language. This is not legal advice, and
           outcomes are never guaranteed. Provider:{" "}
-          {aiProviderStatus() === "mock" ? "mock (not connected)" : "OpenAI"}.
+          {aiProviderStatus() === "demo" ? "demo/rules (not connected)" : "OpenAI"}.
         </p>
       </div>
       <AssistantChat />

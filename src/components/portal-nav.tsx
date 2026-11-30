@@ -18,7 +18,9 @@ const adminLinks = [
   { href: "/admin/exceptions", label: "Exceptions" },
   { href: "/admin/cases", label: "Cases" },
   { href: "/admin/jobs", label: "Jobs" },
+  { href: "/admin/intelligence", label: "Intelligence" },
   { href: "/admin/legal-kb", label: "Legal KB" },
+  { href: "/admin/usage", label: "AI usage" },
   { href: "/admin/analytics", label: "Analytics" },
   { href: "/admin/security", label: "Security" },
   { href: "/admin/audit", label: "Audit" },
@@ -30,7 +32,11 @@ export function PortalNav({ mode }: { mode: "customer" | "admin" }) {
   return (
     <nav className="mb-8 flex flex-wrap gap-2" aria-label="Portal">
       {links.map((link) => {
-        const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
+        const active =
+          pathname === link.href ||
+          (link.href !== "/admin" &&
+            link.href !== "/dashboard" &&
+            pathname.startsWith(`${link.href}/`));
         return (
           <Link
             key={link.href}

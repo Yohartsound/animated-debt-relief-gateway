@@ -3,9 +3,8 @@ import { ensureBooted } from "@/lib/boot";
 import { processDueJobs, enqueueJob } from "@/lib/jobs/queue";
 
 /**
- * Durable job tick — Vercel Cron, worker process, or admin UI.
- * Auth: CRON_SECRET / JOBS_TICK_SECRET via Authorization Bearer or x-jobs-secret.
- * Vercel Cron sends Authorization: Bearer <CRON_SECRET> when configured.
+ * Durable job tick — Vercel Cron, worker process, or admin UI with secret.
+ * Requires CRON_SECRET (or JOBS_TICK_SECRET) except pure local development.
  */
 export async function GET(req: Request) {
   return tick(req);
@@ -15,23 +14,31 @@ export async function POST(req: Request) {
   return tick(req);
 }
 
+function authorize(req: Request): boolean {
+  const secret = process.env.CRON_SECRET || process.env.JOBS_TICK_SECRET;
+  const bearer = req.headers.get("authorization");
+  const header = req.headers.get("x-jobs-secret");
+  if (secret) {
+    return header === secret || bearer === `Bearer ${secret}`;
+  }
+  // No secret configured: allow only non-production local/dev to keep demos working.
+  return process.env.NODE_ENV !== "production";
+}
+
 async function tick(req: Request) {
   await ensureBooted();
-  const secret = process.env.CRON_SECRET || process.env.JOBS_TICK_SECRET;
-  if (secret) {
-    const bearer = req.headers.get("authorization");
-    const header = req.headers.get("x-jobs-secret");
-    const ok =
-      header === secret ||
-      bearer === `Bearer ${secret}` ||
-      // Local/admin demo without secret configured elsewhere
-      process.env.NODE_ENV === "development";
-    if (!ok && process.env.NODE_ENV === "production") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+  if (!authorize(req)) {
+    return NextResponse.json(
+      { error: "Unauthorized — set CRON_SECRET and send Authorization: Bearer <secret>" },
+      { status: 401 },
+    );
   }
 
   await enqueueJob("tick_automation", {});
   const processed = await processDueJobs(25);
-  return NextResponse.json({ ok: true, processed, database: process.env.DATABASE_URL ? "postgres" : "pglite" });
+  return NextResponse.json({
+    ok: true,
+    processed,
+    database: process.env.DATABASE_URL ? "postgres" : "pglite",
+  });
 }

@@ -1,5 +1,6 @@
 /**
- * Fictional demo seed — blocked when allow_demo_seed is off / production hardening.
+ * Fictional demo seed — requires ALLOW_DEMO_SEED=true and DEMO_*_PASSWORD env vars.
+ * Passwords are never hardcoded in the repository.
  */
 import { eq } from "drizzle-orm";
 import { format } from "date-fns";
@@ -25,8 +26,18 @@ import { CONSENT_DISCLOSURES, CONSENT_VERSION } from "../src/lib/consent";
 import { getTemplate } from "../src/lib/letters/templates";
 
 async function main() {
-  if (process.env.NODE_ENV === "production" && process.env.ALLOW_DEMO_SEED !== "true") {
-    console.error("Refusing demo seed in production (set ALLOW_DEMO_SEED=true to override).");
+  if (process.env.ALLOW_DEMO_SEED !== "true") {
+    console.error("Refusing demo seed (set ALLOW_DEMO_SEED=true).");
+    process.exit(1);
+  }
+  if (process.env.NODE_ENV === "production") {
+    console.error("Refusing demo seed in production.");
+    process.exit(1);
+  }
+  const adminPassword = process.env.DEMO_ADMIN_PASSWORD;
+  const customerPassword = process.env.DEMO_CUSTOMER_PASSWORD;
+  if (!adminPassword || adminPassword.length < 12 || !customerPassword || customerPassword.length < 12) {
+    console.error("Set DEMO_ADMIN_PASSWORD and DEMO_CUSTOMER_PASSWORD (min 12 chars). Do not commit these values.");
     process.exit(1);
   }
 
@@ -51,7 +62,7 @@ async function main() {
     id: adminId,
     email: adminEmail,
     fullName: "Alex Rivera",
-    passwordHash: await hashPassword("ChangeMe-Admin-2026"),
+    passwordHash: await hashPassword(adminPassword),
     role: "admin",
     emailVerifiedAt: new Date().toISOString(),
     identityStatus: "verified",
@@ -62,7 +73,7 @@ async function main() {
     id: customerId,
     email: customerEmail,
     fullName: "Jordan Lee",
-    passwordHash: await hashPassword("ChangeMe-Customer-2026"),
+    passwordHash: await hashPassword(customerPassword),
     role: "customer",
     emailVerifiedAt: new Date().toISOString(),
     mailingStreet: "742 Evergreen Terrace",
@@ -229,8 +240,8 @@ async function main() {
     });
 
   console.log("Demo seed complete (synthetic data only)");
-  console.log("Admin:   ", adminEmail, " / ChangeMe-Admin-2026");
-  console.log("Customer:", customerEmail, " / ChangeMe-Customer-2026");
+  console.log("Admin email:   ", adminEmail, "(password from DEMO_ADMIN_PASSWORD)");
+  console.log("Customer email:", customerEmail, "(password from DEMO_CUSTOMER_PASSWORD)");
 }
 
 main().catch((err) => {

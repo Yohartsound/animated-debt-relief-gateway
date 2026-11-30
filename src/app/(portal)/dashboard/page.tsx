@@ -72,7 +72,7 @@ export default async function DashboardPage() {
       <div className="panel p-5 text-sm text-muted">
         <p className="font-semibold text-charcoal">Integration status (honest)</p>
         <ul className="mt-2 space-y-1">
-          <li>AI: {aiProviderStatus() === "mock" ? "mock (not provider-connected)" : "OpenAI connected"}</li>
+          <li>AI: {aiProviderStatus() === "demo" ? "demo/rules (not provider-connected)" : "OpenAI connected"}</li>
           <li>
             Postal:{" "}
             {postalProviderStatus() === "local-sandbox"

@@ -1,7 +1,7 @@
 import { aiProviderStatus, getEnv } from "@/lib/env";
 
 export type ExtractionResult = {
-  provider: "openai" | "mock";
+  provider: "openai" | "demo" | "mock";
   classification: string;
   fields: Record<string, unknown>;
   confidence: number;
@@ -28,7 +28,7 @@ export function mockExtract(fileName: string, textHint?: string): ExtractionResu
   else if (lower.includes("payment") || lower.includes("receipt")) classification = "payment_record";
 
   return {
-    provider: "mock",
+    provider: "demo",
     classification,
     fields: {
       creditorName: classification === "collection_notice" ? "Sample Collections LLC" : null,
@@ -49,7 +49,7 @@ export async function extractDocument(opts: {
   bytes: Buffer;
   textHint?: string;
 }): Promise<ExtractionResult> {
-  if (aiProviderStatus() === "mock") {
+  if (aiProviderStatus() === "demo") {
     return mockExtract(opts.fileName, opts.textHint);
   }
 

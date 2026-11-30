@@ -20,3 +20,6 @@ jobs:
       - run: npm run build
         env:
           SESSION_SECRET: ci-session-secret-at-least-32-characters
+          # CI-only ephemeral key — not a production secret
+          DOCUMENT_ENCRYPTION_KEY: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          CRON_SECRET: ci-cron-secret-for-tests-only

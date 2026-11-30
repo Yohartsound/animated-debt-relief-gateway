@@ -72,7 +72,9 @@ export async function POST(req: Request) {
     });
 
     const reply = await assistantReply({
+      userId: user.id,
       userMessage: body.data.message,
+      caseId: body.data.caseId,
       caseContext: context,
       timelineContext: events.map((e) => `${e.createdAt}: ${e.title}`).join("\n"),
       docsNeededHints: [

@@ -353,6 +353,119 @@ export const supportTickets = pgTable("support_tickets", {
   createdAt: text("created_at").notNull().default(nowText),
 });
 
+export const aiUsage = pgTable("ai_usage", {
+  id: text("id").primaryKey(),
+  userId: text("user_id"),
+  purpose: text("purpose").notNull(),
+  model: text("model").notNull(),
+  inputTokens: integer("input_tokens").notNull().default(0),
+  outputTokens: integer("output_tokens").notNull().default(0),
+  estimatedCents: integer("estimated_cents").notNull().default(0),
+  createdAt: text("created_at").notNull().default(nowText),
+});
+
+export const assistantMemory = pgTable(
+  "assistant_memory",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    caseId: text("case_id"),
+    kind: text("kind").notNull().default("note"),
+    content: text("content").notNull(),
+    sourceEventId: text("source_event_id"),
+    createdAt: text("created_at").notNull().default(nowText),
+  },
+  (t) => [index("assistant_memory_user_idx").on(t.userId)],
+);
+
+export const legalProvisions = pgTable("legal_provisions", {
+  id: text("id").primaryKey(),
+  citation: text("citation").notNull(),
+  shortTitle: text("short_title").notNull(),
+  jurisdiction: text("jurisdiction").notNull(),
+  sourceUrl: text("source_url").notNull(),
+  summary: text("summary").notNull(),
+  applicability: text("applicability"),
+  exceptionsText: text("exceptions_text"),
+  effectiveDate: text("effective_date"),
+  retrievalDate: text("retrieval_date").notNull(),
+  verificationStatus: text("verification_status").notNull().default("unverified"),
+  corpusVersion: text("corpus_version").notNull(),
+  topics: jsonb("topics").$type<string[]>().notNull(),
+  createdAt: text("created_at").notNull().default(nowText),
+});
+
+export const legalUpdateProposals = pgTable("legal_update_proposals", {
+  id: text("id").primaryKey(),
+  provisionId: text("provision_id"),
+  proposedJson: jsonb("proposed_json").$type<Record<string, unknown>>().notNull(),
+  sourceUrl: text("source_url"),
+  status: text("status").notNull().default("pending_review"),
+  reviewerNote: text("reviewer_note"),
+  createdAt: text("created_at").notNull().default(nowText),
+  reviewedAt: text("reviewed_at"),
+});
+
+export const creditorEntities = pgTable("creditor_entities", {
+  id: text("id").primaryKey(),
+  legalName: text("legal_name").notNull(),
+  dbaNames: jsonb("dba_names").$type<string[]>().notNull(),
+  entityType: text("entity_type").notNull(),
+  states: jsonb("states").$type<string[]>().notNull(),
+  mailingStreet: text("mailing_street"),
+  mailingCity: text("mailing_city"),
+  mailingState: text("mailing_state"),
+  mailingZip: text("mailing_zip"),
+  phone: text("phone"),
+  website: text("website"),
+  sourceUrls: jsonb("source_urls").$type<string[]>().notNull(),
+  verificationStatus: text("verification_status").notNull().default("synthetic_directory"),
+  notes: text("notes"),
+  createdAt: text("created_at").notNull().default(nowText),
+  updatedAt: text("updated_at").notNull().default(nowText),
+});
+
+export const debtAccounts = pgTable(
+  "debt_accounts",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    caseId: text("case_id"),
+    entityId: text("entity_id"),
+    originalCreditor: text("original_creditor"),
+    currentOwner: text("current_owner"),
+    accountFullRef: text("account_full_ref"),
+    accountLast4: text("account_last4"),
+    amountCents: integer("amount_cents"),
+    classification: text("classification"),
+    onCreditReport: integer("on_credit_report").notNull().default(0),
+    eligibilityNotes: text("eligibility_notes"),
+    reconciliationKey: text("reconciliation_key"),
+    status: text("status").notNull().default("open"),
+    monitorUntil: text("monitor_until"),
+    createdAt: text("created_at").notNull().default(nowText),
+    updatedAt: text("updated_at").notNull().default(nowText),
+  },
+  (t) => [index("debt_accounts_user_idx").on(t.userId)],
+);
+
+export const scheduledReviews = pgTable("scheduled_reviews", {
+  id: text("id").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  caseId: text("case_id"),
+  kind: text("kind").notNull(),
+  dueAt: text("due_at").notNull(),
+  status: text("status").notNull().default("scheduled"),
+  payload: jsonb("payload").$type<Record<string, unknown>>(),
+  createdAt: text("created_at").notNull().default(nowText),
+});
+
 export type User = typeof users.$inferSelect;
 export type CaseRow = typeof cases.$inferSelect;
 export type DocumentRow = typeof documents.$inferSelect;

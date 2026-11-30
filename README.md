@@ -1,6 +1,6 @@
 # AGA Dispute Desk
 
-U.S. consumer debt-rights tools: free SOL education, evidence-supported dispute organization, and admin oversight. **Not a law firm. No guarantees of debt removal or credit changes.** Initial consumer experience is free.
+U.S. consumer debt-rights tools: free SOL education, evidence-supported dispute organization, and AGA Legal Intelligence. **Not a law firm. No guarantees of debt removal or credit changes.** Initial consumer experience is free.
 
 Homepage headline: **Before You Pay That Old Collection, Know Your Rights.**
 
@@ -8,21 +8,25 @@ Homepage headline: **Before You Pay That Old Collection, Know Your Rights.**
 
 ```bash
 npm ci
+# Generate local secrets (do not commit):
+#   export DOCUMENT_ENCRYPTION_KEY=$(openssl rand -hex 32)
+#   export DEMO_ADMIN_PASSWORD='…' DEMO_CUSTOMER_PASSWORD='…'
+export ALLOW_DEMO_SEED=true
 npm run db:migrate
-ALLOW_DEMO_SEED=true npm run seed
+npm run seed
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
+Demo accounts (fictional emails only — passwords come from your env):
+
 | Role | Email | Password |
 | --- | --- | --- |
-| Customer | `jordan.lee@example.com` | `ChangeMe-Customer-2026` |
-| Admin | `admin@aga-demo.local` | `ChangeMe-Admin-2026` |
+| Customer | `jordan.lee@example.com` | `$DEMO_CUSTOMER_PASSWORD` |
+| Admin | `admin@aga-demo.local` | `$DEMO_ADMIN_PASSWORD` |
 
-Free public tool: `/tools/sol-checker` (no account). Education: `/learn`.
-
-Optional worker: `npm run worker` or `npm run jobs:tick` / `POST /api/jobs/tick`.
+Free public tool: `/tools/sol-checker` (50 states + DC). Education: `/learn`. Admin intelligence: `/admin/intelligence`.
 
 ## Tests
 
@@ -34,22 +38,16 @@ npm test
 
 - Next.js App Router + TypeScript + Tailwind
 - Postgres via Drizzle — **PGlite** locally, **Supabase** when `DATABASE_URL` is set
+- AGA Legal Intelligence: versioned corpus, RAG-style context, schema-validated OpenAI (demo mode without keys)
 - Encrypted documents + optional Supabase private Storage
-- Durable job queue + Vercel cron (`vercel.json`)
-- Optional OpenAI / Lob test / Resend; Stripe behind `BILLING_ENABLED=false`
-- Prefer **Vercel** hosting (Netlify is unsuitable as primary for this stack)
+- Durable job queue + Vercel cron (`vercel.json`) — requires `CRON_SECRET` in production
+- Prefer **Vercel** hosting
 
-See `IMPLEMENTATION.md` for phase tracker and provider honesty.
+See `IMPLEMENTATION.md` for V2/V3 phase tracker and provider honesty.
 
 ## Environment
 
-Copy `.env.example` → `.env.local`. Never commit secrets. Mock/sandbox paths are **not** production-ready.
-
-## Deployment
-
-1. Vercel project + env vars from `.env.example`
-2. Supabase free Postgres + private Storage bucket
-3. Keep billing and live mail disabled until approval
+Copy `.env.example` → `.env.local`. Never commit secrets. Demo/rules AI paths are **not** production-ready.
 
 ## License / data
 

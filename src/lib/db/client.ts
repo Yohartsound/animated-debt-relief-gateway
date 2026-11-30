@@ -41,10 +41,18 @@ async function createDb(): Promise<AppDb> {
     return drizzlePg(client, { schema });
   }
 
-  // Local / worker VM: file-backed PGlite so migrate/seed/dev/start share one DB
-  const dataDir = path.join(process.cwd(), "data", "pglite");
-  fs.mkdirSync(path.dirname(dataDir), { recursive: true });
-  const pglite = new PGlite(dataDir);
+  // Tests: in-memory (parallel vitest workers). Dev/seed/start: file-backed shared DB.
+  const useMemory =
+    process.env.NODE_ENV === "test" ||
+    process.env.VITEST === "true" ||
+    process.env.PGLITE_MEMORY === "1";
+  const pglite = useMemory
+    ? new PGlite()
+    : new PGlite((() => {
+        const dataDir = path.join(process.cwd(), "data", "pglite");
+        fs.mkdirSync(path.dirname(dataDir), { recursive: true });
+        return dataDir;
+      })());
   await applyMigrations(async (sqlText) => {
     await pglite.exec(sqlText);
   });

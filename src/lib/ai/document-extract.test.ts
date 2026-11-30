@@ -5,7 +5,7 @@ import evalSet from "../../../evals/document-extraction.eval.json";
 describe("mockExtract", () => {
   it("classifies collection notices", () => {
     const result = mockExtract("notice.txt", "collection demand letter");
-    expect(result.provider).toBe("mock");
+    expect(result.provider).toBe("demo");
     expect(result.classification).toBe("collection_notice");
   });
 

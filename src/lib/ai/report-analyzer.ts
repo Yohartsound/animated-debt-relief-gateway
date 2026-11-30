@@ -116,7 +116,7 @@ export async function analyzeConsumerDocument(opts: {
   kindHint?: "credit_report" | "collection_notice";
 }): Promise<ReportAnalysis> {
   const baseline = rulesFromText(opts.text, opts.kindHint);
-  if (aiProviderStatus() === "mock") return baseline;
+  if (aiProviderStatus() === "demo") return baseline;
 
   const env = getEnv();
   const res = await fetch("https://api.openai.com/v1/responses", {

@@ -1,10 +1,8 @@
 /**
- * State statute-of-limitations rules for consumer debt (simplified educational model).
- * Distinguishes litigation SOL vs credit-reporting expiration vs other limits.
- * Values are planning estimates from commonly cited public summaries — counsel must verify
- * before relying on them. Missing facts → uncertainty, never a definite “you are safe.”
- *
- * Verification note: ruleset version sol-2026-03-research; human legal review still launch-blocked.
+ * Educational state SOL planning table — ALL 50 states + DC.
+ * Values are commonly cited public summaries; counsel must verify.
+ * Do not claim incomplete coverage as complete (coverageStatus = educational_unverified).
+ * Litigation SOL ≠ credit-reporting expiration (FCRA § 1681c).
  */
 
 export type DebtCategory =
@@ -25,107 +23,528 @@ export type SolRule = {
   caveats: string[];
   sourceUrl: string;
   verifiedAsOf: string;
+  coverageStatus: "educational_unverified";
 };
 
-/** Compact educational table — not a substitute for state-specific counsel review. */
+const FCRA_NOTE =
+  "FCRA 15 U.S.C. § 1681c generally limits most adverse item reporting (~7 years from first delinquency for many accounts) — separate from state litigation SOL.";
+
 export const SOL_RULES: SolRule[] = [
+  {
+    state: "AL",
+    stateName: "Alabama",
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 3, credit_card: 3, medical: 3, personal_loan: 6, auto_deficiency: 6, judgment: 20 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://alison.legislature.state.al.us/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "AK",
+    stateName: "Alaska",
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 6, credit_card: 6, medical: 6, personal_loan: 6, auto_deficiency: 6, judgment: 10 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://www.akleg.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "AZ",
+    stateName: "Arizona",
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 3, credit_card: 3, medical: 3, personal_loan: 6, auto_deficiency: 6, judgment: 5 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://www.azleg.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "AR",
+    stateName: "Arkansas",
+    yearsByCategory: { default: 5, written_contract: 5, open_account: 3, credit_card: 3, medical: 3, personal_loan: 5, auto_deficiency: 5, judgment: 10 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://www.arkleg.state.ar.us/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
   {
     state: "CA",
     stateName: "California",
-    yearsByCategory: { default: 4, written_contract: 4, open_account: 4, judgment: 10 },
-    reportingNotes:
-      "FCRA generally limits most adverse item reporting to ~7 years from the date of first delinquency leading to collection (15 U.S.C. § 1681c) — separate from state litigation SOL.",
-    caveats: ["Partial payments or written acknowledgments may restart SOL in some circumstances."],
+    yearsByCategory: { default: 4, written_contract: 4, open_account: 4, credit_card: 4, medical: 4, personal_loan: 4, auto_deficiency: 4, judgment: 10 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
     sourceUrl: "https://leginfo.legislature.ca.gov/",
     verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
   },
   {
-    state: "NY",
-    stateName: "New York",
-    yearsByCategory: { default: 6, written_contract: 6, open_account: 6, judgment: 20 },
-    reportingNotes: "Credit reporting expiration is federal FCRA § 1681c, not NY SOL.",
-    caveats: ["Consumer Credit Fairness Act reforms may affect certain consumer credit actions — verify current NY law."],
-    sourceUrl: "https://www.nysenate.gov/legislation/laws/CVP",
+    state: "CO",
+    stateName: "Colorado",
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 6, credit_card: 6, medical: 6, personal_loan: 6, auto_deficiency: 6, judgment: 6 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://leg.colorado.gov/",
     verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
   },
   {
-    state: "TX",
-    stateName: "Texas",
-    yearsByCategory: { default: 4, written_contract: 4, open_account: 4, judgment: 10 },
-    reportingNotes: "FCRA reporting periods are independent of Texas litigation SOL.",
-    caveats: ["Choice-of-law clauses may point to another state’s period."],
-    sourceUrl: "https://statutes.capitol.texas.gov/",
+    state: "CT",
+    stateName: "Connecticut",
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 6, credit_card: 6, medical: 6, personal_loan: 6, auto_deficiency: 6, judgment: 20 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://www.cga.ct.gov/",
     verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "DC",
+    stateName: "District of Columbia",
+    yearsByCategory: { default: 3, written_contract: 3, open_account: 3, credit_card: 3, medical: 3, personal_loan: 3, auto_deficiency: 3, judgment: 12 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://code.dccouncil.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "DE",
+    stateName: "Delaware",
+    yearsByCategory: { default: 3, written_contract: 3, open_account: 3, credit_card: 3, medical: 3, personal_loan: 3, auto_deficiency: 3, judgment: 10 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://legis.delaware.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
   },
   {
     state: "FL",
     stateName: "Florida",
-    yearsByCategory: { default: 5, written_contract: 5, open_account: 4, judgment: 20 },
-    reportingNotes: "FCRA § 1681c governs most credit-report aging.",
-    caveats: ["Written vs open account classifications matter; verify instrument type."],
+    yearsByCategory: { default: 5, written_contract: 5, open_account: 4, credit_card: 4, medical: 4, personal_loan: 5, auto_deficiency: 5, judgment: 20 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
     sourceUrl: "http://www.leg.state.fl.us/statutes/",
     verifiedAsOf: "2026-03-01",
-  },
-  {
-    state: "IL",
-    stateName: "Illinois",
-    yearsByCategory: { default: 10, written_contract: 10, open_account: 5, judgment: 7 },
-    reportingNotes: "Reporting expiration ≠ litigation SOL.",
-    caveats: ["Open account vs written contract distinction is fact-specific."],
-    sourceUrl: "https://www.ilga.gov/legislation/ilcs/ilcs.asp",
-    verifiedAsOf: "2026-03-01",
-  },
-  {
-    state: "PA",
-    stateName: "Pennsylvania",
-    yearsByCategory: { default: 4, written_contract: 4, open_account: 4, judgment: 4 },
-    reportingNotes: "FCRA reporting rules still apply federally.",
-    caveats: ["Judgment revival and execution rules need case-specific review."],
-    sourceUrl: "https://www.legis.state.pa.us/",
-    verifiedAsOf: "2026-03-01",
-  },
-  {
-    state: "OH",
-    stateName: "Ohio",
-    yearsByCategory: { default: 6, written_contract: 6, open_account: 6, judgment: 5 },
-    reportingNotes: "Credit reporting aging follows FCRA, not Ohio SOL alone.",
-    caveats: ["Confirm whether the claim is on an account or judgment."],
-    sourceUrl: "https://codes.ohio.gov/",
-    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
   },
   {
     state: "GA",
     stateName: "Georgia",
-    yearsByCategory: { default: 6, written_contract: 6, open_account: 4, judgment: 7 },
-    reportingNotes: "FCRA § 1681c for bureau reporting periods.",
-    caveats: ["Open-end vs written contract classification affects periods."],
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 4, credit_card: 4, medical: 4, personal_loan: 6, auto_deficiency: 6, judgment: 7 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
     sourceUrl: "https://www.legis.ga.gov/",
     verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
   },
   {
-    state: "NC",
-    stateName: "North Carolina",
-    yearsByCategory: { default: 3, written_contract: 3, open_account: 3, judgment: 10 },
-    reportingNotes: "Reporting expiration remains a federal FCRA question.",
-    caveats: ["NC has additional consumer collection rules — verify before relying."],
-    sourceUrl: "https://www.ncleg.gov/",
+    state: "HI",
+    stateName: "Hawaii",
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 6, credit_card: 6, medical: 6, personal_loan: 6, auto_deficiency: 6, judgment: 10 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://www.capitol.hawaii.gov/",
     verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "ID",
+    stateName: "Idaho",
+    yearsByCategory: { default: 5, written_contract: 5, open_account: 4, credit_card: 4, medical: 4, personal_loan: 5, auto_deficiency: 5, judgment: 5 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://legislature.idaho.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "IL",
+    stateName: "Illinois",
+    yearsByCategory: { default: 10, written_contract: 10, open_account: 5, credit_card: 5, medical: 5, personal_loan: 10, auto_deficiency: 10, judgment: 7 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://www.ilga.gov/legislation/ilcs/ilcs.asp",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "IN",
+    stateName: "Indiana",
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 6, credit_card: 6, medical: 6, personal_loan: 6, auto_deficiency: 6, judgment: 10 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://iga.in.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "IA",
+    stateName: "Iowa",
+    yearsByCategory: { default: 10, written_contract: 10, open_account: 5, credit_card: 5, medical: 5, personal_loan: 10, auto_deficiency: 10, judgment: 10 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://www.legis.iowa.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "KS",
+    stateName: "Kansas",
+    yearsByCategory: { default: 5, written_contract: 5, open_account: 3, credit_card: 3, medical: 3, personal_loan: 5, auto_deficiency: 5, judgment: 5 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "http://www.kslegislature.org/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "KY",
+    stateName: "Kentucky",
+    yearsByCategory: { default: 10, written_contract: 15, open_account: 5, credit_card: 5, medical: 5, personal_loan: 15, auto_deficiency: 15, judgment: 15 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://legislature.ky.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "LA",
+    stateName: "Louisiana",
+    yearsByCategory: { default: 10, written_contract: 10, open_account: 3, credit_card: 3, medical: 3, personal_loan: 10, auto_deficiency: 10, judgment: 10 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://legis.la.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "ME",
+    stateName: "Maine",
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 6, credit_card: 6, medical: 6, personal_loan: 6, auto_deficiency: 6, judgment: 20 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://legislature.maine.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "MD",
+    stateName: "Maryland",
+    yearsByCategory: { default: 3, written_contract: 3, open_account: 3, credit_card: 3, medical: 3, personal_loan: 3, auto_deficiency: 3, judgment: 12 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://mgaleg.maryland.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "MA",
+    stateName: "Massachusetts",
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 6, credit_card: 6, medical: 6, personal_loan: 6, auto_deficiency: 6, judgment: 20 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://malegislature.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "MI",
+    stateName: "Michigan",
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 6, credit_card: 6, medical: 6, personal_loan: 6, auto_deficiency: 6, judgment: 10 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://www.legislature.mi.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "MN",
+    stateName: "Minnesota",
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 6, credit_card: 6, medical: 6, personal_loan: 6, auto_deficiency: 6, judgment: 10 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://www.revisor.mn.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "MS",
+    stateName: "Mississippi",
+    yearsByCategory: { default: 3, written_contract: 3, open_account: 3, credit_card: 3, medical: 3, personal_loan: 3, auto_deficiency: 3, judgment: 7 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://www.legislature.ms.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "MO",
+    stateName: "Missouri",
+    yearsByCategory: { default: 10, written_contract: 10, open_account: 5, credit_card: 5, medical: 5, personal_loan: 10, auto_deficiency: 10, judgment: 10 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://www.mo.gov/government/legislative-branch/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "MT",
+    stateName: "Montana",
+    yearsByCategory: { default: 8, written_contract: 8, open_account: 5, credit_card: 5, medical: 5, personal_loan: 8, auto_deficiency: 8, judgment: 10 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://leg.mt.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "NE",
+    stateName: "Nebraska",
+    yearsByCategory: { default: 5, written_contract: 5, open_account: 4, credit_card: 4, medical: 4, personal_loan: 5, auto_deficiency: 5, judgment: 5 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://nebraskalegislature.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "NV",
+    stateName: "Nevada",
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 4, credit_card: 4, medical: 4, personal_loan: 6, auto_deficiency: 6, judgment: 6 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://www.leg.state.nv.us/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "NH",
+    stateName: "New Hampshire",
+    yearsByCategory: { default: 3, written_contract: 3, open_account: 3, credit_card: 3, medical: 3, personal_loan: 3, auto_deficiency: 3, judgment: 20 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://www.gencourt.state.nh.us/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
   },
   {
     state: "NJ",
     stateName: "New Jersey",
-    yearsByCategory: { default: 6, written_contract: 6, open_account: 6, judgment: 20 },
-    reportingNotes: "FCRA reporting periods are separate.",
-    caveats: ["Installment vs open account facts can change analysis."],
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 6, credit_card: 6, medical: 6, personal_loan: 6, auto_deficiency: 6, judgment: 20 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
     sourceUrl: "https://www.njleg.state.nj.us/",
     verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "NM",
+    stateName: "New Mexico",
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 4, credit_card: 4, medical: 4, personal_loan: 6, auto_deficiency: 6, judgment: 14 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://www.nmlegis.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "NY",
+    stateName: "New York",
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 6, credit_card: 6, medical: 6, personal_loan: 6, auto_deficiency: 6, judgment: 20 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes.", "Consumer Credit Fairness Act reforms may affect certain consumer credit actions \u2014 verify current NY law."],
+    sourceUrl: "https://www.nysenate.gov/legislation/laws/CVP",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "NC",
+    stateName: "North Carolina",
+    yearsByCategory: { default: 3, written_contract: 3, open_account: 3, credit_card: 3, medical: 3, personal_loan: 3, auto_deficiency: 3, judgment: 10 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes.", "NC has additional consumer collection rules \u2014 verify before relying."],
+    sourceUrl: "https://www.ncleg.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "ND",
+    stateName: "North Dakota",
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 6, credit_card: 6, medical: 6, personal_loan: 6, auto_deficiency: 6, judgment: 10 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://www.ndlegis.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "OH",
+    stateName: "Ohio",
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 6, credit_card: 6, medical: 6, personal_loan: 6, auto_deficiency: 6, judgment: 5 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://codes.ohio.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "OK",
+    stateName: "Oklahoma",
+    yearsByCategory: { default: 5, written_contract: 5, open_account: 3, credit_card: 3, medical: 3, personal_loan: 5, auto_deficiency: 5, judgment: 5 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "http://www.oklegislature.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "OR",
+    stateName: "Oregon",
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 6, credit_card: 6, medical: 6, personal_loan: 6, auto_deficiency: 6, judgment: 10 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://www.oregonlegislature.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "PA",
+    stateName: "Pennsylvania",
+    yearsByCategory: { default: 4, written_contract: 4, open_account: 4, credit_card: 4, medical: 4, personal_loan: 4, auto_deficiency: 4, judgment: 4 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://www.legis.state.pa.us/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "RI",
+    stateName: "Rhode Island",
+    yearsByCategory: { default: 10, written_contract: 10, open_account: 10, credit_card: 10, medical: 10, personal_loan: 10, auto_deficiency: 10, judgment: 20 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://www.rilegislature.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "SC",
+    stateName: "South Carolina",
+    yearsByCategory: { default: 3, written_contract: 3, open_account: 3, credit_card: 3, medical: 3, personal_loan: 3, auto_deficiency: 3, judgment: 10 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://www.scstatehouse.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "SD",
+    stateName: "South Dakota",
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 6, credit_card: 6, medical: 6, personal_loan: 6, auto_deficiency: 6, judgment: 10 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://sdlegislature.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "TN",
+    stateName: "Tennessee",
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 6, credit_card: 6, medical: 6, personal_loan: 6, auto_deficiency: 6, judgment: 10 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://www.capitol.tn.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "TX",
+    stateName: "Texas",
+    yearsByCategory: { default: 4, written_contract: 4, open_account: 4, credit_card: 4, medical: 4, personal_loan: 4, auto_deficiency: 4, judgment: 10 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://statutes.capitol.texas.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "UT",
+    stateName: "Utah",
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 4, credit_card: 4, medical: 4, personal_loan: 6, auto_deficiency: 6, judgment: 8 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://le.utah.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "VT",
+    stateName: "Vermont",
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 6, credit_card: 6, medical: 6, personal_loan: 6, auto_deficiency: 6, judgment: 8 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://legislature.vermont.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "VA",
+    stateName: "Virginia",
+    yearsByCategory: { default: 5, written_contract: 5, open_account: 3, credit_card: 3, medical: 3, personal_loan: 5, auto_deficiency: 5, judgment: 20 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://law.lis.virginia.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "WA",
+    stateName: "Washington",
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 3, credit_card: 3, medical: 3, personal_loan: 6, auto_deficiency: 6, judgment: 10 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://app.leg.wa.gov/rcw/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "WV",
+    stateName: "West Virginia",
+    yearsByCategory: { default: 10, written_contract: 10, open_account: 5, credit_card: 5, medical: 5, personal_loan: 10, auto_deficiency: 10, judgment: 10 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://www.wvlegislature.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "WI",
+    stateName: "Wisconsin",
+    yearsByCategory: { default: 6, written_contract: 6, open_account: 6, credit_card: 6, medical: 6, personal_loan: 6, auto_deficiency: 6, judgment: 20 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://docs.legis.wisconsin.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
+  },
+  {
+    state: "WY",
+    stateName: "Wyoming",
+    yearsByCategory: { default: 10, written_contract: 10, open_account: 8, credit_card: 8, medical: 8, personal_loan: 10, auto_deficiency: 10, judgment: 5 },
+    reportingNotes: FCRA_NOTE,
+    caveats: ["Educational estimate \u2014 incomplete facts \u2192 escalate; counsel must verify current statutes."],
+    sourceUrl: "https://www.wyoleg.gov/",
+    verifiedAsOf: "2026-03-01",
+    coverageStatus: "educational_unverified",
   },
 ];
 
 export type SolCheckInput = {
   state: string;
   category: DebtCategory;
-  /** ISO date of last payment / delinquency / charge-off — whichever user believes applies */
   referenceDate?: string;
   hasJudgment?: boolean;
   missingFacts?: string[];
@@ -146,6 +565,8 @@ export type SolCheckResult = {
   citations: { label: string; url: string }[];
   disclaimer: string;
   rulesetVersion: string;
+  coverageStatus: "educational_unverified";
+  coveredStateCount: number;
 };
 
 function yearsBetween(from: Date, to: Date): number {
@@ -156,8 +577,7 @@ export function checkSol(input: SolCheckInput): SolCheckResult {
   const state = input.state.toUpperCase();
   const rule = SOL_RULES.find((r) => r.state === state);
   const disclaimer =
-    "Educational estimate only — not legal advice. Litigation SOL, credit-reporting expiration, enforceability, collection restrictions, and judgments are different concepts. Outcomes are never guaranteed.";
-
+    "Educational estimate only — not legal advice. Litigation SOL, credit-reporting expiration, enforceability, collection restrictions, and judgments are different concepts. Outcomes are never guaranteed. Ruleset is educational_unverified until counsel review.";
   const missingInformation = [...(input.missingFacts ?? [])];
   if (!input.referenceDate) missingInformation.push("No reference date (last payment / delinquency / charge-off).");
   if (input.category === "unknown") missingInformation.push("Debt category unknown.");
@@ -169,29 +589,29 @@ export function checkSol(input: SolCheckInput): SolCheckResult {
       category: input.category,
       litigationSolYears: null,
       litigationStatus: "uncertain",
-      reportingExpirationNote:
-        "Most adverse items fall under FCRA 15 U.S.C. § 1681c (~7 years from first delinquency leading to collection for many account types). Confirm item type.",
-      enforceabilityNote: "Cannot assess enforceability without state rule + complete facts.",
+      reportingExpirationNote: FCRA_NOTE,
+      enforceabilityNote: "Cannot assess enforceability without complete facts.",
       collectionRestrictionNote:
         "Collectors may still contact about time-barred debt in some jurisdictions, with limits on suing or threatening to sue — see FDCPA/Reg F.",
       judgmentNote: input.hasJudgment
         ? "Judgments often have separate limitation/revival rules."
         : "No judgment indicated.",
-      uncertainty: ["State not in the bundled educational ruleset — expand KB or seek counsel."],
+      uncertainty: ["State not in ruleset — escalate for human legal research."],
       missingInformation,
       citations: [
         { label: "FCRA § 1681c", url: "https://www.law.cornell.edu/uscode/text/15/1681c" },
         { label: "FDCPA overview", url: "https://www.law.cornell.edu/uscode/text/15/chapter-41/subchapter-V" },
       ],
       disclaimer,
-      rulesetVersion: "sol-2026-03-research",
+      rulesetVersion: "sol-2026-03-v3-50states",
+      coverageStatus: "educational_unverified",
+      coveredStateCount: SOL_RULES.length,
     };
   }
 
-  const years =
-    input.hasJudgment
-      ? rule.yearsByCategory.judgment ?? rule.yearsByCategory.default
-      : rule.yearsByCategory[input.category] ?? rule.yearsByCategory.default;
+  const years = input.hasJudgment
+    ? rule.yearsByCategory.judgment ?? rule.yearsByCategory.default
+    : rule.yearsByCategory[input.category] ?? rule.yearsByCategory.default;
 
   let litigationStatus: SolCheckResult["litigationStatus"] = "uncertain";
   const uncertainty = [...rule.caveats];
@@ -200,7 +620,6 @@ export function checkSol(input: SolCheckInput): SolCheckResult {
     const ref = new Date(input.referenceDate);
     if (Number.isNaN(ref.getTime())) {
       missingInformation.push("Reference date could not be parsed.");
-      litigationStatus = "uncertain";
     } else {
       const elapsed = yearsBetween(ref, new Date());
       if (elapsed + 0.05 < years) litigationStatus = "likely_within";
@@ -210,8 +629,10 @@ export function checkSol(input: SolCheckInput): SolCheckResult {
         uncertainty.push("Near the boundary — small date errors change the result.");
       }
     }
-  } else {
-    litigationStatus = "uncertain";
+  }
+
+  if (missingInformation.length) {
+    uncertainty.push("Missing information — ask user for facts or escalate; do not treat as definitive.");
   }
 
   return {
@@ -240,10 +661,16 @@ export function checkSol(input: SolCheckInput): SolCheckResult {
       { label: "15 U.S.C. § 1692e", url: "https://www.law.cornell.edu/uscode/text/15/1692e" },
     ],
     disclaimer,
-    rulesetVersion: "sol-2026-03-research",
+    rulesetVersion: "sol-2026-03-v3-50states",
+    coverageStatus: "educational_unverified",
+    coveredStateCount: SOL_RULES.length,
   };
 }
 
-export function listSolStates(): { state: string; stateName: string }[] {
-  return SOL_RULES.map((r) => ({ state: r.state, stateName: r.stateName }));
+export function listSolStates(): { state: string; stateName: string; coverageStatus: string }[] {
+  return SOL_RULES.map((r) => ({
+    state: r.state,
+    stateName: r.stateName,
+    coverageStatus: r.coverageStatus,
+  }));
 }
