@@ -11,17 +11,17 @@ export async function GET(
   _req: Request,
   ctx: { params: Promise<{ id: string }> },
 ) {
-  ensureBooted();
+  await ensureBooted();
   try {
     const user = await requireUser();
     const { id } = await ctx.params;
-    const db = getDb();
+    const db = await getDb();
     const all = await db.select().from(documents).where(eq(documents.id, id)).limit(1);
     const doc = all[0];
     if (!doc || (user.role !== "admin" && doc.userId !== user.id)) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
-    const bytes = await readDocument(doc.storageKey);
+    const bytes = await readDocument(doc.storageKey, doc.storageProvider);
     await audit("document.download", {
       actorUserId: user.id,
       entityType: "document",

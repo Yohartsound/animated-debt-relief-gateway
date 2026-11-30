@@ -21,10 +21,10 @@ const schema = z.object({
 });
 
 export async function GET() {
-  ensureBooted();
+  await ensureBooted();
   try {
     const user = await requireUser();
-    const db = getDb();
+    const db = await getDb();
     const rows = await db
       .select()
       .from(letters)
@@ -40,14 +40,14 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  ensureBooted();
+  await ensureBooted();
   try {
     const user = await requireUser();
     const body = schema.safeParse(await req.json());
     if (!body.success) {
       return NextResponse.json({ error: "Invalid letter request" }, { status: 400 });
     }
-    const db = getDb();
+    const db = await getDb();
     const caseRows = await db.select().from(cases).where(eq(cases.id, body.data.caseId)).limit(1);
     const c = caseRows[0];
     if (!c || c.userId !== user.id) {

@@ -10,11 +10,11 @@ import { getDb } from "@/lib/db/client";
 import { consents } from "@/lib/db/schema";
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
-  ensureBooted();
+  await ensureBooted();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const db = getDb();
+  const db = await getDb();
   const consent = await db.select().from(consents).where(eq(consents.userId, user.id)).limit(1);
 
   return (

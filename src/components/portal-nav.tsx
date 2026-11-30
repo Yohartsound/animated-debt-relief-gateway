@@ -18,6 +18,9 @@ const adminLinks = [
   { href: "/admin/exceptions", label: "Exceptions" },
   { href: "/admin/cases", label: "Cases" },
   { href: "/admin/jobs", label: "Jobs" },
+  { href: "/admin/legal-kb", label: "Legal KB" },
+  { href: "/admin/analytics", label: "Analytics" },
+  { href: "/admin/security", label: "Security" },
   { href: "/admin/audit", label: "Audit" },
 ];
 

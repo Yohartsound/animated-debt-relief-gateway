@@ -13,7 +13,7 @@ function hashToken(token: string): string {
 }
 
 export async function createSession(userId: string): Promise<string> {
-  const db = getDb();
+  const db = await getDb();
   const token = randomBytes(32).toString("hex");
   const expires = new Date();
   expires.setDate(expires.getDate() + SESSION_DAYS);
@@ -38,7 +38,7 @@ export async function destroySession(): Promise<void> {
   const jar = await cookies();
   const token = jar.get(COOKIE)?.value;
   if (token) {
-    const db = getDb();
+    const db = await getDb();
     await db.delete(sessions).where(eq(sessions.tokenHash, hashToken(token)));
   }
   jar.set(COOKIE, "", { httpOnly: true, path: "/", maxAge: 0 });
@@ -48,7 +48,7 @@ export async function getCurrentUser(): Promise<User | null> {
   const jar = await cookies();
   const token = jar.get(COOKIE)?.value;
   if (!token) return null;
-  const db = getDb();
+  const db = await getDb();
   const row = await db
     .select({ user: users, expiresAt: sessions.expiresAt })
     .from(sessions)

@@ -13,10 +13,10 @@ import {
 } from "@/lib/env";
 
 export default async function DashboardPage() {
-  ensureBooted();
+  await ensureBooted();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  const db = getDb();
+  const db = await getDb();
 
   const myCases = await db
     .select()

@@ -11,7 +11,7 @@ export async function audit(
     meta?: Record<string, unknown>;
   },
 ) {
-  const db = getDb();
+  const db = await getDb();
   await db.insert(auditLog).values({
     id: id("aud"),
     actorUserId: opts?.actorUserId ?? null,

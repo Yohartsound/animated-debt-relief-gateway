@@ -12,14 +12,14 @@ const schema = z.object({
 });
 
 export async function POST(req: Request) {
-  ensureBooted();
+  await ensureBooted();
   try {
     const user = await requireUser();
     const body = schema.safeParse(await req.json());
     if (!body.success) {
       return NextResponse.json({ error: "Invalid support request" }, { status: 400 });
     }
-    const db = getDb();
+    const db = await getDb();
     const ticketId = id("tkt");
     await db.insert(supportTickets).values({
       id: ticketId,

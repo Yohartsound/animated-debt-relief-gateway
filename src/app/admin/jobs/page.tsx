@@ -6,8 +6,8 @@ import { getDb } from "@/lib/db/client";
 import { jobs } from "@/lib/db/schema";
 
 export default async function AdminJobsPage() {
-  ensureBooted();
-  const db = getDb();
+  await ensureBooted();
+  const db = await getDb();
   const rows = await db.select().from(jobs).orderBy(desc(jobs.createdAt)).limit(50);
 
   return (

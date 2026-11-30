@@ -7,6 +7,7 @@ import { createSession } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
 import { consents, users } from "@/lib/db/schema";
 import { audit } from "@/lib/audit";
+import { rateLimit } from "@/lib/security/rate-limit";
 
 const schema = z.object({
   email: z.string().email(),
@@ -14,14 +15,19 @@ const schema = z.object({
 });
 
 export async function POST(req: Request) {
-  ensureBooted();
+  await ensureBooted();
   const body = schema.safeParse(await req.json());
   if (!body.success) {
     return NextResponse.json({ error: "Invalid credentials" }, { status: 400 });
   }
 
-  const db = getDb();
   const email = body.data.email.toLowerCase().trim();
+  const limited = rateLimit(`login:${email}`, 20, 60_000);
+  if (!limited.ok) {
+    return NextResponse.json({ error: "Too many login attempts" }, { status: 429 });
+  }
+
+  const db = await getDb();
   const rows = await db.select().from(users).where(eq(users.email, email)).limit(1);
   const user = rows[0];
   if (!user || !(await verifyPassword(body.data.password, user.passwordHash))) {

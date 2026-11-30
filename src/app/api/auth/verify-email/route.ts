@@ -10,13 +10,13 @@ import { audit } from "@/lib/audit";
 const schema = z.object({ token: z.string().min(10) });
 
 export async function POST(req: Request) {
-  ensureBooted();
+  await ensureBooted();
   const body = schema.safeParse(await req.json());
   if (!body.success) {
     return NextResponse.json({ error: "Invalid token" }, { status: 400 });
   }
 
-  const db = getDb();
+  const db = await getDb();
   const rows = await db
     .select()
     .from(emailTokens)

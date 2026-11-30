@@ -18,10 +18,10 @@ const createSchema = z.object({
 });
 
 export async function GET() {
-  ensureBooted();
+  await ensureBooted();
   try {
     const user = await requireUser();
-    const db = getDb();
+    const db = await getDb();
     const rows = await db
       .select()
       .from(cases)
@@ -37,7 +37,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  ensureBooted();
+  await ensureBooted();
   try {
     const user = await requireUser();
     const body = createSchema.safeParse(await req.json());
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid case data" }, { status: 400 });
     }
     const caseId = id("case");
-    const db = getDb();
+    const db = await getDb();
     await db.insert(cases).values({
       id: caseId,
       userId: user.id,

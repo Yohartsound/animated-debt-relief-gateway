@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Figtree, Fraunces } from "next/font/google";
 import "./globals.css";
-import { ensureBooted } from "@/lib/boot";
-
 const figtree = Figtree({
   subsets: ["latin"],
   variable: "--font-body",
@@ -16,12 +14,19 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "AGA Dispute Desk",
+  title: {
+    default: "AGA Dispute Desk — Before You Pay That Old Collection, Know Your Rights",
+    template: "%s · AGA Dispute Desk",
+  },
   description:
-    "Organize documented disputes with collectors and credit bureaus. Clear updates, careful automation, no outcome guarantees.",
+    "Free tools for statute-of-limitations education and evidence-supported dispute organization. Not a law firm. No outcome guarantees.",
+  openGraph: {
+    title: "Before You Pay That Old Collection, Know Your Rights.",
+    description:
+      "AGA Dispute Desk — free SOL checker and evidenced dispute workspace for U.S. consumers.",
+    type: "website",
+  },
 };
-
-ensureBooted();
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

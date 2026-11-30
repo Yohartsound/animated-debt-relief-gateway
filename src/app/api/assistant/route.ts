@@ -14,10 +14,10 @@ const schema = z.object({
 });
 
 export async function GET() {
-  ensureBooted();
+  await ensureBooted();
   try {
     const user = await requireUser();
-    const db = getDb();
+    const db = await getDb();
     const rows = await db
       .select()
       .from(messages)
@@ -34,14 +34,14 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  ensureBooted();
+  await ensureBooted();
   try {
     const user = await requireUser();
     const body = schema.safeParse(await req.json());
     if (!body.success) {
       return NextResponse.json({ error: "Message required" }, { status: 400 });
     }
-    const db = getDb();
+    const db = await getDb();
     const userCases = await db.select().from(cases).where(eq(cases.userId, user.id));
     const context = userCases
       .slice(0, 8)
@@ -50,6 +50,18 @@ export async function POST(req: Request) {
           `- ${c.title} (${c.status}) vs ${c.counterpartyName}${c.accountReference ? ` ref ${c.accountReference}` : ""}`,
       )
       .join("\n");
+
+    const { timelineEvents, documents } = await import("@/lib/db/schema");
+    const { desc } = await import("drizzle-orm");
+    const events = await db
+      .select()
+      .from(timelineEvents)
+      .where(eq(timelineEvents.userId, user.id))
+      .orderBy(desc(timelineEvents.createdAt))
+      .limit(8);
+    const docs = await db.select().from(documents).where(eq(documents.userId, user.id));
+    const hasReport = docs.some((d) => d.classification === "credit_report");
+    const hasNotice = docs.some((d) => d.classification === "collection_notice");
 
     await db.insert(messages).values({
       id: id("msg"),
@@ -62,6 +74,13 @@ export async function POST(req: Request) {
     const reply = await assistantReply({
       userMessage: body.data.message,
       caseContext: context,
+      timelineContext: events.map((e) => `${e.createdAt}: ${e.title}`).join("\n"),
+      docsNeededHints: [
+        !hasNotice ? "Collection notice not uploaded yet." : null,
+        !hasReport ? "Credit report excerpt not uploaded yet." : null,
+      ]
+        .filter(Boolean)
+        .join(" "),
     });
 
     const assistantId = id("msg");

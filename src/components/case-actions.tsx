@@ -59,6 +59,17 @@ export function CaseActions({
     router.refresh();
   }
 
+  async function runAnalysis() {
+    setErr(null);
+    const res = await fetch(`/api/cases/${caseId}/analyze`, { method: "POST" });
+    if (!res.ok) {
+      setErr("Could not run dispute analysis");
+      return;
+    }
+    setMsg("Dispute intelligence completed — check timeline/strategy");
+    router.refresh();
+  }
+
   async function addReply(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErr(null);
@@ -80,7 +91,7 @@ export function CaseActions({
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
+    <div className="grid gap-4 lg:grid-cols-2">
       <form className="panel space-y-3 p-4" onSubmit={linkEvidence}>
         <h3 className="font-semibold">Link evidence</h3>
         <label className="field">
@@ -138,6 +149,17 @@ export function CaseActions({
           Draft
         </button>
       </form>
+
+      <div className="panel space-y-3 p-4">
+        <h3 className="font-semibold">Dispute intelligence</h3>
+        <p className="text-xs text-muted">
+          Finds account gaps, inconsistencies, and verified statute citations. High-risk items go to
+          human review. No removal guarantees.
+        </p>
+        <button className="btn btn-secondary" type="button" onClick={runAnalysis}>
+          Analyze case
+        </button>
+      </div>
 
       <form className="panel space-y-3 p-4" onSubmit={addReply}>
         <h3 className="font-semibold">Record inbound reply</h3>

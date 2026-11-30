@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { ensureBooted } from "@/lib/boot";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  ensureBooted();
+  await ensureBooted();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (user.role !== "admin") redirect("/dashboard");

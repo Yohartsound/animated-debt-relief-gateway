@@ -16,7 +16,7 @@ export async function POST(
   req: Request,
   ctx: { params: Promise<{ id: string }> },
 ) {
-  ensureBooted();
+  await ensureBooted();
   try {
     const user = await requireUser();
     const { id: caseId } = await ctx.params;
@@ -24,7 +24,7 @@ export async function POST(
     if (!body.success) {
       return NextResponse.json({ error: "Invalid evidence link" }, { status: 400 });
     }
-    const db = getDb();
+    const db = await getDb();
     const caseRows = await db.select().from(cases).where(eq(cases.id, caseId)).limit(1);
     const c = caseRows[0];
     if (!c || c.userId !== user.id) {

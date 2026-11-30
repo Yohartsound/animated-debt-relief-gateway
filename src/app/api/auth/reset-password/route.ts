@@ -14,13 +14,13 @@ const schema = z.object({
 });
 
 export async function POST(req: Request) {
-  ensureBooted();
+  await ensureBooted();
   const body = schema.safeParse(await req.json());
   if (!body.success) {
     return NextResponse.json({ error: "Invalid reset request" }, { status: 400 });
   }
 
-  const db = getDb();
+  const db = await getDb();
   const rows = await db
     .select()
     .from(emailTokens)

@@ -21,7 +21,7 @@ const schema = z.object({
 });
 
 export async function POST(req: Request) {
-  ensureBooted();
+  await ensureBooted();
   try {
     const user = await requireUser();
     const body = schema.safeParse(await req.json());
@@ -33,7 +33,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "All disclosures must be accepted" }, { status: 400 });
     }
 
-    const db = getDb();
+    const db = await getDb();
     await db.insert(consents).values({
       id: id("cns"),
       userId: user.id,

@@ -7,8 +7,8 @@ import { cases, users } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 
 export default async function AdminCasesPage() {
-  ensureBooted();
-  const db = getDb();
+  await ensureBooted();
+  const db = await getDb();
   const rows = await db
     .select({
       case: cases,

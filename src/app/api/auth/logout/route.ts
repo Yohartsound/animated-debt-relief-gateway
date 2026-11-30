@@ -4,7 +4,7 @@ import { audit } from "@/lib/audit";
 import { ensureBooted } from "@/lib/boot";
 
 export async function POST() {
-  ensureBooted();
+  await ensureBooted();
   const user = await getCurrentUser();
   await destroySession();
   if (user) {

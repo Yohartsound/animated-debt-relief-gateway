@@ -41,7 +41,7 @@ export async function handleJob(
 }
 
 async function processDocument(documentId: string) {
-  const db = getDb();
+  const db = await getDb();
   const rows = await db.select().from(documents).where(eq(documents.id, documentId)).limit(1);
   const doc = rows[0];
   if (!doc) throw new Error("Document not found");
@@ -52,7 +52,7 @@ async function processDocument(documentId: string) {
     .where(eq(documents.id, documentId));
 
   try {
-    const bytes = await readDocument(doc.storageKey);
+    const bytes = await readDocument(doc.storageKey, doc.storageProvider);
     const textHint =
       doc.mimeType.startsWith("text/") || doc.originalName.endsWith(".txt")
         ? bytes.toString("utf8")
@@ -96,7 +96,7 @@ async function processDocument(documentId: string) {
 }
 
 async function sendLetterJob(letterId: string) {
-  const db = getDb();
+  const db = await getDb();
   const rows = await db.select().from(letters).where(eq(letters.id, letterId)).limit(1);
   const letter = rows[0];
   if (!letter) throw new Error("Letter not found");
@@ -145,7 +145,7 @@ async function sendLetterJob(letterId: string) {
 }
 
 async function reviewReply(replyId: string) {
-  const db = getDb();
+  const db = await getDb();
   const rows = await db.select().from(replies).where(eq(replies.id, replyId)).limit(1);
   const reply = rows[0];
   if (!reply) throw new Error("Reply not found");
@@ -185,7 +185,7 @@ async function reviewReply(replyId: string) {
 }
 
 async function sendReminder(reminderId: string) {
-  const db = getDb();
+  const db = await getDb();
   const rows = await db.select().from(reminders).where(eq(reminders.id, reminderId)).limit(1);
   const reminder = rows[0];
   if (!reminder || reminder.status !== "scheduled") return;
@@ -203,7 +203,7 @@ async function sendReminder(reminderId: string) {
 }
 
 async function tickAutomation() {
-  const db = getDb();
+  const db = await getDb();
   const openCases = await db
     .select()
     .from(cases)

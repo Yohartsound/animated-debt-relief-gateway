@@ -15,7 +15,7 @@ export async function PATCH(
   req: Request,
   ctx: { params: Promise<{ id: string }> },
 ) {
-  ensureBooted();
+  await ensureBooted();
   try {
     const admin = await requireUser("admin");
     const { id } = await ctx.params;
@@ -23,7 +23,7 @@ export async function PATCH(
     if (!body.success) {
       return NextResponse.json({ error: "Invalid status" }, { status: 400 });
     }
-    const db = getDb();
+    const db = await getDb();
     await db
       .update(exceptions)
       .set({

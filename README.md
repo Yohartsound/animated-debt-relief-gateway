@@ -1,32 +1,28 @@
 # AGA Dispute Desk
 
-Software for U.S. consumers organizing documented disputes with third-party debt collectors and credit reporting agencies. Clear updates, durable automation, and an admin exception queue. **Not a law firm. No guarantees of debt removal or credit changes.**
+U.S. consumer debt-rights tools: free SOL education, evidence-supported dispute organization, and admin oversight. **Not a law firm. No guarantees of debt removal or credit changes.** Initial consumer experience is free.
+
+Homepage headline: **Before You Pay That Old Collection, Know Your Rights.**
 
 ## Quick start (no paid credentials)
 
 ```bash
-npm install
+npm ci
 npm run db:migrate
-npm run seed
+ALLOW_DEMO_SEED=true npm run seed
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
-
-Demo accounts (fictional):
 
 | Role | Email | Password |
 | --- | --- | --- |
 | Customer | `jordan.lee@example.com` | `ChangeMe-Customer-2026` |
 | Admin | `admin@aga-demo.local` | `ChangeMe-Admin-2026` |
 
-Optional worker (processes document/letter/reminder jobs):
+Free public tool: `/tools/sol-checker` (no account). Education: `/learn`.
 
-```bash
-npm run worker
-```
-
-Or tick once: `npm run jobs:tick` / `POST /api/jobs/tick`.
+Optional worker: `npm run worker` or `npm run jobs:tick` / `POST /api/jobs/tick`.
 
 ## Tests
 
@@ -34,36 +30,26 @@ Or tick once: `npm run jobs:tick` / `POST /api/jobs/tick`.
 npm test
 ```
 
-Includes crypto round-trip, letter template checks, and the document-extraction **eval set** against the mock classifier (`evals/document-extraction.eval.json`).
-
 ## Stack
 
 - Next.js App Router + TypeScript + Tailwind
-- SQLite via Drizzle (`better-sqlite3`) for zero-Docker demo
-- Encrypted local document store (AES-256-GCM)
-- Durable job queue in SQLite
-- Optional OpenAI Responses API, Lob test letters, Resend email
-- Billing behind `BILLING_ENABLED=false`
+- Postgres via Drizzle — **PGlite** locally, **Supabase** when `DATABASE_URL` is set
+- Encrypted documents + optional Supabase private Storage
+- Durable job queue + Vercel cron (`vercel.json`)
+- Optional OpenAI / Lob test / Resend; Stripe behind `BILLING_ENABLED=false`
+- Prefer **Vercel** hosting (Netlify is unsuitable as primary for this stack)
 
-See `IMPLEMENTATION.md` for implemented / tested / provider-connected / launch-blocked status.
+See `IMPLEMENTATION.md` for phase tracker and provider honesty.
 
 ## Environment
 
-Copy `.env.example` to `.env.local`. Leave provider keys empty for honest mock/sandbox modes. Never describe mock/sandbox paths as operational provider integrations.
+Copy `.env.example` → `.env.local`. Never commit secrets. Mock/sandbox paths are **not** production-ready.
 
 ## Deployment
 
-- `Dockerfile` builds a Node production image.
-- `docker-compose.yml` optionally starts Postgres + Mailpit (app itself defaults to SQLite).
-- Set strong `SESSION_SECRET` and `DOCUMENT_ENCRYPTION_KEY` before any real customer data.
-
-## Customer journey (demo)
-
-1. Sign up or use seeded customer → complete consent onboarding if needed
-2. Dashboard → Documents upload → Cases open/link evidence
-3. Draft letter → Letters approve → job tick sandbox “send”
-4. Record inbound reply → review job / exception queue
-5. Admin signs in → Exceptions / Jobs / Audit
+1. Vercel project + env vars from `.env.example`
+2. Supabase free Postgres + private Storage bucket
+3. Keep billing and live mail disabled until approval
 
 ## License / data
 

@@ -1,29 +1,54 @@
 import { sql } from "drizzle-orm";
-import { integer, real, sqliteTable, text, index } from "drizzle-orm/sqlite-core";
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+} from "drizzle-orm/pg-core";
 
-export const users = sqliteTable("users", {
+const nowText = sql`(now()::text)`;
+
+export const tenants = pgTable("tenants", {
+  id: text("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  displayName: text("display_name").notNull(),
+  createdAt: text("created_at").notNull().default(nowText),
+});
+
+export const users = pgTable("users", {
   id: text("id").primaryKey(),
   email: text("email").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
   fullName: text("full_name").notNull(),
-  role: text("role", { enum: ["customer", "admin"] })
-    .notNull()
-    .default("customer"),
+  role: text("role").notNull().default("customer"),
+  tenantId: text("tenant_id"),
   emailVerifiedAt: text("email_verified_at"),
   phone: text("phone"),
   mailingStreet: text("mailing_street"),
   mailingCity: text("mailing_city"),
   mailingState: text("mailing_state"),
   mailingZip: text("mailing_zip"),
-  createdAt: text("created_at")
-    .notNull()
-    .default(sql`(datetime('now'))`),
-  updatedAt: text("updated_at")
-    .notNull()
-    .default(sql`(datetime('now'))`),
+  identityStatus: text("identity_status").notNull().default("unverified"),
+  identityVerifiedAt: text("identity_verified_at"),
+  mfaEnabled: integer("mfa_enabled").notNull().default(0),
+  mfaSecretEncrypted: text("mfa_secret_encrypted"),
+  deletedAt: text("deleted_at"),
+  retentionUntil: text("retention_until"),
+  createdAt: text("created_at").notNull().default(nowText),
+  updatedAt: text("updated_at").notNull().default(nowText),
 });
 
-export const sessions = sqliteTable(
+export const referralEvents = pgTable("referral_events", {
+  id: text("id").primaryKey(),
+  event: text("event").notNull(),
+  referralCode: text("referral_code"),
+  state: text("state"),
+  createdAt: text("created_at").notNull().default(nowText),
+});
+
+export const sessions = pgTable(
   "sessions",
   {
     id: text("id").primaryKey(),
@@ -32,28 +57,24 @@ export const sessions = sqliteTable(
       .references(() => users.id, { onDelete: "cascade" }),
     tokenHash: text("token_hash").notNull().unique(),
     expiresAt: text("expires_at").notNull(),
-    createdAt: text("created_at")
-      .notNull()
-      .default(sql`(datetime('now'))`),
+    createdAt: text("created_at").notNull().default(nowText),
   },
   (t) => [index("sessions_user_idx").on(t.userId)],
 );
 
-export const emailTokens = sqliteTable("email_tokens", {
+export const emailTokens = pgTable("email_tokens", {
   id: text("id").primaryKey(),
   userId: text("user_id")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
-  purpose: text("purpose", { enum: ["verify", "reset"] }).notNull(),
+  purpose: text("purpose").notNull(),
   tokenHash: text("token_hash").notNull().unique(),
   expiresAt: text("expires_at").notNull(),
   usedAt: text("used_at"),
-  createdAt: text("created_at")
-    .notNull()
-    .default(sql`(datetime('now'))`),
+  createdAt: text("created_at").notNull().default(nowText),
 });
 
-export const consents = sqliteTable("consents", {
+export const consents = pgTable("consents", {
   id: text("id").primaryKey(),
   userId: text("user_id")
     .notNull()
@@ -63,15 +84,24 @@ export const consents = sqliteTable("consents", {
   signatureDataUrl: text("signature_data_url"),
   ipAddress: text("ip_address"),
   userAgent: text("user_agent"),
-  acceptedDisclosures: text("accepted_disclosures", { mode: "json" })
-    .$type<string[]>()
-    .notNull(),
-  signedAt: text("signed_at")
-    .notNull()
-    .default(sql`(datetime('now'))`),
+  acceptedDisclosures: jsonb("accepted_disclosures").$type<string[]>().notNull(),
+  signedAt: text("signed_at").notNull().default(nowText),
 });
 
-export const documents = sqliteTable(
+export const identityVerifications = pgTable("identity_verifications", {
+  id: text("id").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  method: text("method").notNull().default("manual_attestation"),
+  status: text("status").notNull().default("pending"),
+  attestationJson: jsonb("attestation_json").$type<Record<string, unknown>>(),
+  reviewerNote: text("reviewer_note"),
+  submittedAt: text("submitted_at").notNull().default(nowText),
+  decidedAt: text("decided_at"),
+});
+
+export const documents = pgTable(
   "documents",
   {
     id: text("id").primaryKey(),
@@ -83,68 +113,48 @@ export const documents = sqliteTable(
     mimeType: text("mime_type").notNull(),
     sizeBytes: integer("size_bytes").notNull(),
     storageKey: text("storage_key").notNull(),
+    storageProvider: text("storage_provider").notNull().default("local"),
     sha256: text("sha256").notNull(),
     classification: text("classification").default("unclassified"),
-    status: text("status", {
-      enum: ["uploaded", "processing", "processed", "failed", "quarantined"],
-    })
-      .notNull()
-      .default("uploaded"),
-    extractionJson: text("extraction_json", { mode: "json" }).$type<Record<string, unknown>>(),
+    status: text("status").notNull().default("uploaded"),
+    extractionJson: jsonb("extraction_json").$type<Record<string, unknown>>(),
     extractionProvider: text("extraction_provider"),
-    createdAt: text("created_at")
-      .notNull()
-      .default(sql`(datetime('now'))`),
+    retentionUntil: text("retention_until"),
+    createdAt: text("created_at").notNull().default(nowText),
   },
   (t) => [index("documents_user_idx").on(t.userId)],
 );
 
-export const cases = sqliteTable(
+export const cases = pgTable(
   "cases",
   {
     id: text("id").primaryKey(),
     userId: text("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    tenantId: text("tenant_id"),
     title: text("title").notNull(),
-    disputeType: text("dispute_type", {
-      enum: ["collector", "cra", "furnisher", "other"],
-    }).notNull(),
+    disputeType: text("dispute_type").notNull(),
     counterpartyName: text("counterparty_name").notNull(),
     accountReference: text("account_reference"),
     amountCents: integer("amount_cents"),
-    status: text("status", {
-      enum: [
-        "intake",
-        "evidence_review",
-        "letter_draft",
-        "awaiting_approval",
-        "sending",
-        "awaiting_reply",
-        "reply_received",
-        "exception",
-        "resolved",
-        "closed",
-      ],
-    })
-      .notNull()
-      .default("intake"),
-    priority: text("priority", { enum: ["low", "normal", "high"] })
-      .notNull()
-      .default("normal"),
+    status: text("status").notNull().default("intake"),
+    priority: text("priority").notNull().default("normal"),
     summary: text("summary"),
     nextActionAt: text("next_action_at"),
-    createdAt: text("created_at")
-      .notNull()
-      .default(sql`(datetime('now'))`),
-    updatedAt: text("updated_at")
-      .notNull()
-      .default(sql`(datetime('now'))`),
+    monitorUntil: text("monitor_until"),
+    strategyJson: jsonb("strategy_json").$type<Record<string, unknown>>(),
+    createdAt: text("created_at").notNull().default(nowText),
+    updatedAt: text("updated_at").notNull().default(nowText),
   },
-  (t) => [index("cases_user_idx").on(t.userId), index("cases_status_idx").on(t.status)],
+  (t) => [
+    index("cases_user_idx").on(t.userId),
+    index("cases_status_idx").on(t.status),
+    index("cases_tenant_idx").on(t.tenantId),
+  ],
 );
 
-export const caseEvidence = sqliteTable("case_evidence", {
+export const caseEvidence = pgTable("case_evidence", {
   id: text("id").primaryKey(),
   caseId: text("case_id")
     .notNull()
@@ -153,12 +163,10 @@ export const caseEvidence = sqliteTable("case_evidence", {
     .notNull()
     .references(() => documents.id, { onDelete: "cascade" }),
   note: text("note"),
-  createdAt: text("created_at")
-    .notNull()
-    .default(sql`(datetime('now'))`),
+  createdAt: text("created_at").notNull().default(nowText),
 });
 
-export const letters = sqliteTable("letters", {
+export const letters = pgTable("letters", {
   id: text("id").primaryKey(),
   caseId: text("case_id")
     .notNull()
@@ -169,30 +177,25 @@ export const letters = sqliteTable("letters", {
   templateKey: text("template_key").notNull(),
   subject: text("subject").notNull(),
   bodyHtml: text("body_html").notNull(),
-  status: text("status", {
-    enum: ["draft", "pending_approval", "approved", "queued", "sent", "failed", "canceled"],
-  })
-    .notNull()
-    .default("draft"),
+  status: text("status").notNull().default("draft"),
   approvedAt: text("approved_at"),
   sentAt: text("sent_at"),
   provider: text("provider"),
   providerRef: text("provider_ref"),
   proofUrl: text("proof_url"),
+  trackingJson: jsonb("tracking_json").$type<Record<string, unknown>>(),
+  citationsJson: jsonb("citations_json").$type<string[]>(),
+  humanReviewRequired: integer("human_review_required").notNull().default(0),
   toName: text("to_name").notNull(),
   toStreet: text("to_street").notNull(),
   toCity: text("to_city").notNull(),
   toState: text("to_state").notNull(),
   toZip: text("to_zip").notNull(),
-  createdAt: text("created_at")
-    .notNull()
-    .default(sql`(datetime('now'))`),
-  updatedAt: text("updated_at")
-    .notNull()
-    .default(sql`(datetime('now'))`),
+  createdAt: text("created_at").notNull().default(nowText),
+  updatedAt: text("updated_at").notNull().default(nowText),
 });
 
-export const replies = sqliteTable("replies", {
+export const replies = pgTable("replies", {
   id: text("id").primaryKey(),
   caseId: text("case_id")
     .notNull()
@@ -200,18 +203,28 @@ export const replies = sqliteTable("replies", {
   documentId: text("document_id").references(() => documents.id),
   source: text("source").notNull().default("mail_scan"),
   summary: text("summary"),
-  reviewStatus: text("review_status", {
-    enum: ["pending", "ai_reviewed", "needs_human", "accepted", "rejected"],
-  })
-    .notNull()
-    .default("pending"),
+  reviewStatus: text("review_status").notNull().default("pending"),
   aiNotes: text("ai_notes"),
-  createdAt: text("created_at")
-    .notNull()
-    .default(sql`(datetime('now'))`),
+  createdAt: text("created_at").notNull().default(nowText),
 });
 
-export const messages = sqliteTable(
+export const disputeAnalyses = pgTable("dispute_analyses", {
+  id: text("id").primaryKey(),
+  caseId: text("case_id")
+    .notNull()
+    .references(() => cases.id, { onDelete: "cascade" }),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  provider: text("provider").notNull(),
+  findingsJson: jsonb("findings_json").$type<Record<string, unknown>>().notNull(),
+  citationIds: jsonb("citation_ids").$type<string[]>().notNull(),
+  riskLevel: text("risk_level").notNull().default("normal"),
+  needsHumanReview: integer("needs_human_review").notNull().default(0),
+  createdAt: text("created_at").notNull().default(nowText),
+});
+
+export const messages = pgTable(
   "messages",
   {
     id: text("id").primaryKey(),
@@ -219,17 +232,15 @@ export const messages = sqliteTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     caseId: text("case_id"),
-    role: text("role", { enum: ["user", "assistant", "system"] }).notNull(),
+    role: text("role").notNull(),
     content: text("content").notNull(),
     provider: text("provider"),
-    createdAt: text("created_at")
-      .notNull()
-      .default(sql`(datetime('now'))`),
+    createdAt: text("created_at").notNull().default(nowText),
   },
   (t) => [index("messages_user_idx").on(t.userId)],
 );
 
-export const timelineEvents = sqliteTable(
+export const timelineEvents = pgTable(
   "timeline_events",
   {
     id: text("id").primaryKey(),
@@ -240,17 +251,13 @@ export const timelineEvents = sqliteTable(
     kind: text("kind").notNull(),
     title: text("title").notNull(),
     detail: text("detail"),
-    visibility: text("visibility", { enum: ["customer", "admin", "both"] })
-      .notNull()
-      .default("both"),
-    createdAt: text("created_at")
-      .notNull()
-      .default(sql`(datetime('now'))`),
+    visibility: text("visibility").notNull().default("both"),
+    createdAt: text("created_at").notNull().default(nowText),
   },
   (t) => [index("timeline_user_idx").on(t.userId)],
 );
 
-export const reminders = sqliteTable("reminders", {
+export const reminders = pgTable("reminders", {
   id: text("id").primaryKey(),
   userId: text("user_id")
     .notNull()
@@ -258,137 +265,98 @@ export const reminders = sqliteTable("reminders", {
   caseId: text("case_id"),
   title: text("title").notNull(),
   dueAt: text("due_at").notNull(),
-  status: text("status", { enum: ["scheduled", "sent", "canceled"] })
-    .notNull()
-    .default("scheduled"),
-  createdAt: text("created_at")
-    .notNull()
-    .default(sql`(datetime('now'))`),
+  status: text("status").notNull().default("scheduled"),
+  createdAt: text("created_at").notNull().default(nowText),
 });
 
-export const exceptions = sqliteTable("exceptions", {
+export const exceptions = pgTable("exceptions", {
   id: text("id").primaryKey(),
   caseId: text("case_id").references(() => cases.id, { onDelete: "set null" }),
   userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
-  severity: text("severity", { enum: ["low", "medium", "high"] })
-    .notNull()
-    .default("medium"),
+  severity: text("severity").notNull().default("medium"),
   title: text("title").notNull(),
   detail: text("detail"),
-  status: text("status", { enum: ["open", "in_progress", "resolved"] })
-    .notNull()
-    .default("open"),
+  status: text("status").notNull().default("open"),
   assignedAdminId: text("assigned_admin_id"),
-  createdAt: text("created_at")
-    .notNull()
-    .default(sql`(datetime('now'))`),
+  createdAt: text("created_at").notNull().default(nowText),
   resolvedAt: text("resolved_at"),
 });
 
-export const jobs = sqliteTable(
+export const jobs = pgTable(
   "jobs",
   {
     id: text("id").primaryKey(),
     type: text("type").notNull(),
-    payload: text("payload", { mode: "json" })
-      .$type<Record<string, unknown>>()
-      .notNull(),
-    status: text("status", {
-      enum: ["pending", "running", "completed", "failed", "dead"],
-    })
-      .notNull()
-      .default("pending"),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+    status: text("status").notNull().default("pending"),
     attempts: integer("attempts").notNull().default(0),
     maxAttempts: integer("max_attempts").notNull().default(5),
-    runAfter: text("run_after")
-      .notNull()
-      .default(sql`(datetime('now'))`),
+    runAfter: text("run_after").notNull().default(nowText),
     lastError: text("last_error"),
-    createdAt: text("created_at")
-      .notNull()
-      .default(sql`(datetime('now'))`),
-    updatedAt: text("updated_at")
-      .notNull()
-      .default(sql`(datetime('now'))`),
+    createdAt: text("created_at").notNull().default(nowText),
+    updatedAt: text("updated_at").notNull().default(nowText),
   },
   (t) => [index("jobs_status_idx").on(t.status)],
 );
 
-export const emailOutbox = sqliteTable("email_outbox", {
+export const emailOutbox = pgTable("email_outbox", {
   id: text("id").primaryKey(),
   toAddress: text("to_address").notNull(),
   subject: text("subject").notNull(),
   bodyText: text("body_text").notNull(),
   provider: text("provider").notNull().default("outbox"),
   providerRef: text("provider_ref"),
-  status: text("status", { enum: ["queued", "sent", "failed"] })
-    .notNull()
-    .default("queued"),
-  createdAt: text("created_at")
-    .notNull()
-    .default(sql`(datetime('now'))`),
+  status: text("status").notNull().default("queued"),
+  createdAt: text("created_at").notNull().default(nowText),
   sentAt: text("sent_at"),
 });
 
-export const auditLog = sqliteTable("audit_log", {
+export const auditLog = pgTable("audit_log", {
   id: text("id").primaryKey(),
   actorUserId: text("actor_user_id"),
   action: text("action").notNull(),
   entityType: text("entity_type"),
   entityId: text("entity_id"),
-  meta: text("meta", { mode: "json" }).$type<Record<string, unknown>>(),
-  createdAt: text("created_at")
-    .notNull()
-    .default(sql`(datetime('now'))`),
+  meta: jsonb("meta").$type<Record<string, unknown>>(),
+  createdAt: text("created_at").notNull().default(nowText),
 });
 
-export const featureFlags = sqliteTable("feature_flags", {
+export const featureFlags = pgTable("feature_flags", {
   key: text("key").primaryKey(),
-  enabled: integer("enabled", { mode: "boolean" }).notNull().default(false),
+  enabled: integer("enabled").notNull().default(0),
   description: text("description"),
-  updatedAt: text("updated_at")
-    .notNull()
-    .default(sql`(datetime('now'))`),
+  updatedAt: text("updated_at").notNull().default(nowText),
 });
 
-export const subscriptions = sqliteTable("subscriptions", {
+export const subscriptions = pgTable("subscriptions", {
   id: text("id").primaryKey(),
   userId: text("user_id")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
-  status: text("status", {
-    enum: ["none", "trialing", "active", "past_due", "canceled"],
-  })
-    .notNull()
-    .default("none"),
+  status: text("status").notNull().default("none"),
   provider: text("provider").default("stripe"),
   providerCustomerId: text("provider_customer_id"),
   providerSubscriptionId: text("provider_subscription_id"),
   planKey: text("plan_key").default("essential"),
-  createdAt: text("created_at")
-    .notNull()
-    .default(sql`(datetime('now'))`),
-  updatedAt: text("updated_at")
-    .notNull()
-    .default(sql`(datetime('now'))`),
+  createdAt: text("created_at").notNull().default(nowText),
+  updatedAt: text("updated_at").notNull().default(nowText),
 });
 
-export const supportTickets = sqliteTable("support_tickets", {
+export const supportTickets = pgTable("support_tickets", {
   id: text("id").primaryKey(),
   userId: text("user_id")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
   subject: text("subject").notNull(),
   body: text("body").notNull(),
-  status: text("status", { enum: ["open", "answered", "closed"] })
-    .notNull()
-    .default("open"),
-  createdAt: text("created_at")
-    .notNull()
-    .default(sql`(datetime('now'))`),
+  status: text("status").notNull().default("open"),
+  createdAt: text("created_at").notNull().default(nowText),
 });
 
 export type User = typeof users.$inferSelect;
 export type CaseRow = typeof cases.$inferSelect;
 export type DocumentRow = typeof documents.$inferSelect;
 export type LetterRow = typeof letters.$inferSelect;
+
+// silence unused import if tree-shaken oddly
+void boolean;

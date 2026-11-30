@@ -1,5 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { DocumentAnalyzer } from "@/components/document-analyzer";
 import { DocumentUploader } from "@/components/document-uploader";
 import { StatusPill } from "@/components/ui";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -8,10 +9,10 @@ import { getDb } from "@/lib/db/client";
 import { documents } from "@/lib/db/schema";
 
 export default async function DocumentsPage() {
-  ensureBooted();
+  await ensureBooted();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  const db = getDb();
+  const db = await getDb();
   const rows = await db
     .select()
     .from(documents)
@@ -28,6 +29,14 @@ export default async function DocumentsPage() {
       </div>
 
       <DocumentUploader />
+
+      {user.emailVerifiedAt ? (
+        <DocumentAnalyzer />
+      ) : (
+        <div className="panel p-4 text-sm text-muted">
+          Verify your email to use the free credit-report / collection-notice analyzer.
+        </div>
+      )}
 
       <div className="space-y-3">
         {rows.length === 0 && (

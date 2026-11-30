@@ -11,6 +11,7 @@ import { getEnv } from "@/lib/env";
 import { id } from "@/lib/ids";
 import { sha256 } from "@/lib/crypto";
 import { audit } from "@/lib/audit";
+import { rateLimit } from "@/lib/security/rate-limit";
 import { randomBytes } from "node:crypto";
 
 const schema = z.object({
@@ -20,14 +21,19 @@ const schema = z.object({
 });
 
 export async function POST(req: Request) {
-  ensureBooted();
+  await ensureBooted();
   const body = schema.safeParse(await req.json());
   if (!body.success) {
     return NextResponse.json({ error: "Invalid signup data" }, { status: 400 });
   }
 
-  const db = getDb();
   const email = body.data.email.toLowerCase().trim();
+  const limited = rateLimit(`signup:${email}`, 10, 60_000);
+  if (!limited.ok) {
+    return NextResponse.json({ error: "Too many signup attempts" }, { status: 429 });
+  }
+
+  const db = await getDb();
   const existing = await db.select().from(users).where(eq(users.email, email)).limit(1);
   if (existing[0]) {
     return NextResponse.json({ error: "An account with that email already exists" }, { status: 409 });

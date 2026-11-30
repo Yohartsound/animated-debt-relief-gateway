@@ -10,7 +10,7 @@ export async function enqueueJob(
   opts?: { runAfter?: Date; maxAttempts?: number },
 ): Promise<string> {
   const jobId = id("job");
-  const db = getDb();
+  const db = await getDb();
   await db.insert(jobs).values({
     id: jobId,
     type,
@@ -22,7 +22,7 @@ export async function enqueueJob(
 }
 
 export async function processDueJobs(limit = 10): Promise<number> {
-  const db = getDb();
+  const db = await getDb();
   const now = new Date().toISOString();
   const due = await db
     .select()

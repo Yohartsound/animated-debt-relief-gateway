@@ -7,11 +7,15 @@ const envSchema = z.object({
     .string()
     .min(32)
     .default("aga-dispute-desk-dev-session-secret-change-me"),
+  DATABASE_URL: z.string().optional(),
   DATABASE_PATH: z.string().default("./data/aga.sqlite"),
   DOCUMENT_STORAGE_PATH: z.string().default("./data/documents"),
   DOCUMENT_ENCRYPTION_KEY: z
     .string()
     .default("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"),
+  SUPABASE_URL: z.string().optional(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
+  SUPABASE_STORAGE_BUCKET: z.string().optional(),
   OPENAI_API_KEY: z.string().optional(),
   OPENAI_MODEL: z.string().default("gpt-4.1-mini"),
   LOB_API_KEY: z.string().optional(),
@@ -33,6 +37,7 @@ const envSchema = z.object({
     .string()
     .default("true")
     .transform((v) => v !== "false" && v !== "0"),
+  CRON_SECRET: z.string().optional(),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;
@@ -55,4 +60,8 @@ export function postalProviderStatus(): "provider-connected-sandbox" | "local-sa
 
 export function emailProviderStatus(): "provider-connected" | "outbox" {
   return getEnv().RESEND_API_KEY ? "provider-connected" : "outbox";
+}
+
+export function databaseStatus(): "postgres" | "pglite-local" {
+  return getEnv().DATABASE_URL ? "postgres" : "pglite-local";
 }

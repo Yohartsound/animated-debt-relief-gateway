@@ -4,8 +4,8 @@ import { getDb } from "@/lib/db/client";
 import { auditLog, emailOutbox } from "@/lib/db/schema";
 
 export default async function AdminAuditPage() {
-  ensureBooted();
-  const db = getDb();
+  await ensureBooted();
+  const db = await getDb();
   const logs = await db.select().from(auditLog).orderBy(desc(auditLog.createdAt)).limit(80);
   const emails = await db
     .select()

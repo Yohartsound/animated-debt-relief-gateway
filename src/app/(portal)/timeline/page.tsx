@@ -6,10 +6,10 @@ import { getDb } from "@/lib/db/client";
 import { reminders, timelineEvents } from "@/lib/db/schema";
 
 export default async function TimelinePage() {
-  ensureBooted();
+  await ensureBooted();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  const db = getDb();
+  const db = await getDb();
   const events = await db
     .select()
     .from(timelineEvents)

@@ -1,38 +1,62 @@
-import Database from "better-sqlite3";
-import { drizzle } from "drizzle-orm/better-sqlite3";
+import { drizzle as drizzlePg } from "drizzle-orm/postgres-js";
+import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
+import { PGlite } from "@electric-sql/pglite";
+import postgres from "postgres";
 import fs from "node:fs";
 import path from "node:path";
-import { getEnv } from "@/lib/env";
 import * as schema from "./schema";
+
+type AppDb =
+  | ReturnType<typeof drizzlePg<typeof schema>>
+  | ReturnType<typeof drizzlePglite<typeof schema>>;
 
 declare global {
   // eslint-disable-next-line no-var
-  var __agaDb: ReturnType<typeof createDb> | undefined;
+  var __agaDbPromise: Promise<AppDb> | undefined;
 }
 
-function dataRoot(): string {
-  // Netlify/Lambda: only /tmp is writable (ephemeral). Prefer durable hosts for real data.
-  if (process.env.NETLIFY === "true" || process.env.AWS_LAMBDA_FUNCTION_NAME) {
-    return path.join("/tmp", "aga-dispute-desk");
+async function applyMigrations(execSql: (sql: string) => Promise<void>) {
+  const dir = path.join(process.cwd(), "migrations");
+  if (!fs.existsSync(dir)) return;
+  const files = fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith(".sql"))
+    .sort();
+  for (const file of files) {
+    const sqlText = fs.readFileSync(path.join(dir, file), "utf8");
+    await execSql(sqlText);
   }
-  return path.join(/*turbopackIgnore: true*/ process.cwd(), "data");
 }
 
-function createDb() {
-  const env = getEnv();
-  const dbPath = path.join(dataRoot(), path.basename(env.DATABASE_PATH));
-  fs.mkdirSync(path.dirname(dbPath), { recursive: true });
-  const sqlite = new Database(dbPath);
-  sqlite.pragma("journal_mode = WAL");
-  sqlite.pragma("foreign_keys = ON");
-  return drizzle(sqlite, { schema });
-}
+async function createDb(): Promise<AppDb> {
+  const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
 
-export function getDb() {
-  if (!global.__agaDb) {
-    global.__agaDb = createDb();
+  if (databaseUrl) {
+    // Supabase transaction pooler requires prepare: false
+    // https://supabase.com/docs/guides/database/drizzle
+    const client = postgres(databaseUrl, { prepare: false, max: 5 });
+    await applyMigrations(async (sqlText) => {
+      await client.unsafe(sqlText);
+    });
+    return drizzlePg(client, { schema });
   }
-  return global.__agaDb;
+
+  // Local / worker VM: in-memory Postgres-compatible DB (no Docker, no paid keys)
+  const pglite = new PGlite();
+  await applyMigrations(async (sqlText) => {
+    await pglite.exec(sqlText);
+  });
+  return drizzlePglite(pglite, { schema });
 }
 
-export type Db = ReturnType<typeof getDb>;
+export async function getDb(): Promise<AppDb> {
+  if (!global.__agaDbPromise) {
+    global.__agaDbPromise = createDb().catch((err) => {
+      global.__agaDbPromise = undefined;
+      throw err;
+    });
+  }
+  return global.__agaDbPromise;
+}
+
+export type Db = AppDb;

@@ -9,7 +9,7 @@ export async function sendEmail(opts: {
   bodyText: string;
 }): Promise<{ provider: string; outboxId: string }> {
   const env = getEnv();
-  const db = getDb();
+  const db = await getDb();
   const outboxId = id("eml");
 
   if (emailProviderStatus() === "provider-connected" && env.RESEND_API_KEY) {

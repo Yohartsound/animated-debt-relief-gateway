@@ -19,21 +19,41 @@ const DEFAULTS: { key: string; enabled: boolean; description: string }[] = [
     enabled: true,
     description: "Customer AI assistant portal.",
   },
+  {
+    key: "allow_demo_seed",
+    enabled: true,
+    description: "When false (production), demo seed credentials are refused.",
+  },
+  {
+    key: "require_identity_before_upload",
+    enabled: true,
+    description: "Require identity attestation + consent before sensitive document uploads.",
+  },
 ];
 
-export function ensureSeedFlags() {
-  const db = getDb();
+export async function ensureSeedFlags() {
+  const db = await getDb();
   for (const flag of DEFAULTS) {
-    const existing = db.select().from(featureFlags).where(eq(featureFlags.key, flag.key)).all();
+    const existing = await db
+      .select()
+      .from(featureFlags)
+      .where(eq(featureFlags.key, flag.key))
+      .limit(1);
     if (existing.length) continue;
     const enabled =
       flag.key === "billing_enabled" ? getEnv().BILLING_ENABLED : flag.enabled;
-    db.insert(featureFlags)
-      .values({
+    if (flag.key === "allow_demo_seed" && process.env.NODE_ENV === "production") {
+      await db.insert(featureFlags).values({
         key: flag.key,
-        enabled,
+        enabled: 0,
         description: flag.description,
-      })
-      .run();
+      });
+      continue;
+    }
+    await db.insert(featureFlags).values({
+      key: flag.key,
+      enabled: enabled ? 1 : 0,
+      description: flag.description,
+    });
   }
 }

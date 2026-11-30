@@ -10,16 +10,18 @@ import {
 } from "@/lib/env";
 
 export default async function AdminHomePage() {
-  ensureBooted();
-  const db = getDb();
+  await ensureBooted();
+  const db = await getDb();
   const openExceptions = await db
     .select()
     .from(exceptions)
     .where(eq(exceptions.status, "open"))
     .orderBy(desc(exceptions.createdAt))
     .limit(8);
-  const customerCount = db.select({ c: sql<number>`count(*)` }).from(users).all()[0]?.c ?? 0;
-  const caseCount = db.select({ c: sql<number>`count(*)` }).from(cases).all()[0]?.c ?? 0;
+  const customerCount =
+    (await db.select({ c: sql<number>`count(*)::int` }).from(users))[0]?.c ?? 0;
+  const caseCount =
+    (await db.select({ c: sql<number>`count(*)::int` }).from(cases))[0]?.c ?? 0;
   const pendingJobs = await db.select().from(jobs).where(eq(jobs.status, "pending")).limit(20);
 
   return (

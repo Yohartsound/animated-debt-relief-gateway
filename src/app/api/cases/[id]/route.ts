@@ -16,11 +16,11 @@ export async function GET(
   _req: Request,
   ctx: { params: Promise<{ id: string }> },
 ) {
-  ensureBooted();
+  await ensureBooted();
   try {
     const user = await requireUser();
     const { id } = await ctx.params;
-    const db = getDb();
+    const db = await getDb();
     const rows = await db.select().from(cases).where(eq(cases.id, id)).limit(1);
     const c = rows[0];
     if (!c || (user.role !== "admin" && c.userId !== user.id)) {

@@ -20,11 +20,11 @@ export default async function CaseDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  ensureBooted();
+  await ensureBooted();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const { id } = await params;
-  const db = getDb();
+  const db = await getDb();
   const rows = await db.select().from(cases).where(eq(cases.id, id)).limit(1);
   const c = rows[0];
   if (!c || c.userId !== user.id) notFound();
@@ -76,6 +76,34 @@ export default async function CaseDetailPage({
       </div>
 
       <CaseActions caseId={c.id} documents={docs.map((d) => ({ id: d.id, name: d.originalName }))} />
+
+      {Array.isArray((c.strategyJson as { prioritization?: unknown } | null)?.prioritization) && (
+        <section>
+          <h2 className="mb-3 font-serif text-xl">Prioritized challenge opportunities</h2>
+          <p className="mb-3 text-sm text-muted">
+            Confidence reflects evidence quality, not predicted success. No outcome guarantees.
+          </p>
+          <div className="space-y-3">
+            {(
+              (c.strategyJson as { prioritization: Array<Record<string, unknown>> }).prioritization
+            ).map((item, idx) => (
+              <div key={idx} className="panel p-4 text-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusPill tone="neutral">{String(item.category)}</StatusPill>
+                  <StatusPill tone="good">confidence: {String(item.confidence)}</StatusPill>
+                </div>
+                <p className="mt-2 font-medium">{String(item.title)}</p>
+                <p className="mt-1 text-muted">{String(item.recommendedAction)}</p>
+                {Array.isArray(item.risks) && (item.risks as string[]).length > 0 && (
+                  <p className="mt-2 text-xs text-danger">
+                    Risks: {(item.risks as string[]).join(" · ")}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="grid gap-6 md:grid-cols-2">
         <div>

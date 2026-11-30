@@ -2,6 +2,8 @@ import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { SupportForm } from "@/components/support-form";
 import { BillingCheckoutButton } from "@/components/billing-checkout-button";
+import { IdentityForm } from "@/components/identity-form";
+import { AccountDeleteButton } from "@/components/account-delete-button";
 import { getCurrentUser } from "@/lib/auth/session";
 import { ensureBooted } from "@/lib/boot";
 import { getDb } from "@/lib/db/client";
@@ -9,10 +11,10 @@ import { consents, featureFlags, users } from "@/lib/db/schema";
 import { getEnv } from "@/lib/env";
 
 export default async function SettingsPage() {
-  ensureBooted();
+  await ensureBooted();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  const db = getDb();
+  const db = await getDb();
   const u = (await db.select().from(users).where(eq(users.id, user.id)).limit(1))[0];
   const consent = await db.select().from(consents).where(eq(consents.userId, user.id)).limit(1);
   const billingFlag = await db
@@ -45,7 +47,16 @@ export default async function SettingsPage() {
             .filter(Boolean)
             .join(", ") || "Complete onboarding"}
         </p>
+        <p>
+          <strong>Identity:</strong> {u.identityStatus}
+          {u.identityVerifiedAt ? ` · ${u.identityVerifiedAt}` : ""}
+        </p>
+        <p>
+          <strong>Retention until:</strong> {u.retentionUntil ?? "default policy (1 year from upload)"}
+        </p>
       </section>
+
+      {u.identityStatus !== "verified" && <IdentityForm />}
 
       <section className="panel space-y-2 p-5 text-sm">
         <h2 className="font-serif text-xl">Privacy & consent</h2>
@@ -58,17 +69,18 @@ export default async function SettingsPage() {
           <p>No consent on file.</p>
         )}
         <p className="text-muted">
-          Export/deletion requests can be filed via Support. Automated GDPR tooling is launch prep
-          for production hosting.
+          You can purge documents and soft-delete your account below. Audit tombstones may be
+          retained for a short compliance window.
         </p>
+        <AccountDeleteButton />
       </section>
 
       <section className="panel space-y-2 p-5 text-sm">
         <h2 className="font-serif text-xl">Billing</h2>
         <p>
           Feature flag <code>billing_enabled</code>:{" "}
-          {billingFlag[0]?.enabled || getEnv().BILLING_ENABLED ? "on" : "off"} (production charging
-          disabled by default).
+          {billingFlag[0]?.enabled === 1 || getEnv().BILLING_ENABLED ? "on" : "off"} (production
+          charging disabled by default).
         </p>
         <BillingCheckoutButton />
       </section>

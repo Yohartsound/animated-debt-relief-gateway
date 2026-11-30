@@ -1,8 +1,8 @@
 /**
- * Fictional demo seed — no paid credentials required.
- * npm run seed
+ * Fictional demo seed — blocked when allow_demo_seed is off / production hardening.
  */
 import { eq } from "drizzle-orm";
+import { format } from "date-fns";
 import { migrate } from "../src/lib/db/migrate";
 import { getDb } from "../src/lib/db/client";
 import { hashPassword } from "../src/lib/auth/password";
@@ -12,6 +12,7 @@ import {
   documents,
   exceptions,
   featureFlags,
+  identityVerifications,
   letters,
   reminders,
   timelineEvents,
@@ -22,79 +23,95 @@ import { id } from "../src/lib/ids";
 import { storeDocument } from "../src/lib/storage/documents";
 import { CONSENT_DISCLOSURES, CONSENT_VERSION } from "../src/lib/consent";
 import { getTemplate } from "../src/lib/letters/templates";
-import { format } from "date-fns";
 
 async function main() {
-  migrate();
-  ensureSeedFlags();
-  const db = getDb();
+  if (process.env.NODE_ENV === "production" && process.env.ALLOW_DEMO_SEED !== "true") {
+    console.error("Refusing demo seed in production (set ALLOW_DEMO_SEED=true to override).");
+    process.exit(1);
+  }
+
+  await migrate();
+  await ensureSeedFlags();
+  const db = await getDb();
 
   const adminEmail = "admin@aga-demo.local";
   const customerEmail = "jordan.lee@example.com";
 
   for (const email of [adminEmail, customerEmail]) {
-    const existing = db.select().from(users).where(eq(users.email, email)).all();
+    const existing = await db.select().from(users).where(eq(users.email, email));
     for (const u of existing) {
-      db.delete(users).where(eq(users.id, u.id)).run();
+      await db.delete(users).where(eq(users.id, u.id));
     }
   }
 
   const adminId = id("usr");
   const customerId = id("usr");
 
-  db.insert(users)
-    .values({
-      id: adminId,
-      email: adminEmail,
-      fullName: "Alex Rivera",
-      passwordHash: await hashPassword("ChangeMe-Admin-2026"),
-      role: "admin",
-      emailVerifiedAt: new Date().toISOString(),
-    })
-    .run();
+  await db.insert(users).values({
+    id: adminId,
+    email: adminEmail,
+    fullName: "Alex Rivera",
+    passwordHash: await hashPassword("ChangeMe-Admin-2026"),
+    role: "admin",
+    emailVerifiedAt: new Date().toISOString(),
+    identityStatus: "verified",
+    identityVerifiedAt: new Date().toISOString(),
+  });
 
-  db.insert(users)
-    .values({
-      id: customerId,
-      email: customerEmail,
-      fullName: "Jordan Lee",
-      passwordHash: await hashPassword("ChangeMe-Customer-2026"),
-      role: "customer",
-      emailVerifiedAt: new Date().toISOString(),
-      mailingStreet: "742 Evergreen Terrace",
-      mailingCity: "Springfield",
-      mailingState: "IL",
-      mailingZip: "62704",
-      phone: "555-010-2040",
-    })
-    .run();
+  await db.insert(users).values({
+    id: customerId,
+    email: customerEmail,
+    fullName: "Jordan Lee",
+    passwordHash: await hashPassword("ChangeMe-Customer-2026"),
+    role: "customer",
+    emailVerifiedAt: new Date().toISOString(),
+    mailingStreet: "742 Evergreen Terrace",
+    mailingCity: "Springfield",
+    mailingState: "IL",
+    mailingZip: "62704",
+    phone: "555-010-2040",
+    identityStatus: "verified",
+    identityVerifiedAt: new Date().toISOString(),
+    retentionUntil: new Date(Date.now() + 365 * 86400_000).toISOString(),
+  });
 
-  db.insert(consents)
-    .values({
-      id: id("cns"),
-      userId: customerId,
-      version: CONSENT_VERSION,
-      typedName: "Jordan Lee",
-      acceptedDisclosures: CONSENT_DISCLOSURES.map((d) => d.id),
-    })
-    .run();
+  await db.insert(consents).values({
+    id: id("cns"),
+    userId: customerId,
+    version: CONSENT_VERSION,
+    typedName: "Jordan Lee",
+    acceptedDisclosures: CONSENT_DISCLOSURES.map((d) => d.id),
+  });
+
+  await db.insert(identityVerifications).values({
+    id: id("idv"),
+    userId: customerId,
+    method: "manual_attestation",
+    status: "approved",
+    attestationJson: {
+      legalName: "Jordan Lee",
+      dateOfBirthAttested: true,
+      governmentIdLast4Attested: true,
+      note: "Synthetic demo attestation — not a real ID check.",
+    },
+    decidedAt: new Date().toISOString(),
+  });
 
   const caseId = id("case");
-  db.insert(cases)
-    .values({
-      id: caseId,
-      userId: customerId,
-      title: "Medical collection — fictional Acme Recovery",
-      disputeType: "collector",
-      counterpartyName: "Acme Recovery LLC",
-      accountReference: "ACM-4821",
-      amountCents: 124500,
-      status: "awaiting_approval",
-      summary:
-        "Fictional demo case. Customer disputes balance accuracy after insurance adjustment.",
-      nextActionAt: new Date(Date.now() + 5 * 86400_000).toISOString(),
-    })
-    .run();
+  await db.insert(cases).values({
+    id: caseId,
+    userId: customerId,
+    title: "Medical collection — fictional Acme Recovery",
+    disputeType: "collector",
+    counterpartyName: "Acme Recovery LLC",
+    accountReference: "ACM-4821",
+    amountCents: 124500,
+    status: "awaiting_approval",
+    summary:
+      "Fictional demo case. Customer disputes balance accuracy after insurance adjustment.",
+    nextActionAt: new Date(Date.now() + 5 * 86400_000).toISOString(),
+    monitorUntil: new Date(Date.now() + 45 * 86400_000).toISOString(),
+  });
 
   const notice = Buffer.from(
     "FICTIONAL COLLECTION NOTICE\nAcme Recovery LLC\nAccount ACM-4821\nBalance $1,245.00\nThis is demo content only.\n",
@@ -102,28 +119,28 @@ async function main() {
   );
   const stored = await storeDocument(customerId, "acme-collection-notice.txt", notice);
   const docId = id("doc");
-  db.insert(documents)
-    .values({
-      id: docId,
-      userId: customerId,
-      caseId,
-      originalName: "acme-collection-notice.txt",
-      mimeType: "text/plain",
-      sizeBytes: stored.sizeBytes,
-      storageKey: stored.storageKey,
-      sha256: stored.sha256,
+  await db.insert(documents).values({
+    id: docId,
+    userId: customerId,
+    caseId,
+    originalName: "acme-collection-notice.txt",
+    mimeType: "text/plain",
+    sizeBytes: stored.sizeBytes,
+    storageKey: stored.storageKey,
+    storageProvider: stored.provider,
+    sha256: stored.sha256,
+    classification: "collection_notice",
+    status: "processed",
+    extractionProvider: "mock",
+    extractionJson: {
+      provider: "mock",
       classification: "collection_notice",
-      status: "processed",
-      extractionProvider: "mock",
-      extractionJson: {
-        provider: "mock",
-        classification: "collection_notice",
-        fields: { creditorName: "Acme Recovery LLC", accountLast4: "4821", balanceCents: 124500 },
-        confidence: 0.8,
-        notes: "Seeded demo extraction",
-      },
-    })
-    .run();
+      fields: { creditorName: "Acme Recovery LLC", accountLast4: "4821", balanceCents: 124500 },
+      confidence: 0.8,
+      notes: "Seeded demo extraction",
+    },
+    retentionUntil: new Date(Date.now() + 365 * 86400_000).toISOString(),
+  });
 
   const template = getTemplate("debt_validation");
   const html = template.render({
@@ -139,86 +156,79 @@ async function main() {
     today: format(new Date(), "MMMM d, yyyy"),
   });
 
-  db.insert(letters)
-    .values({
-      id: id("ltr"),
-      caseId,
+  await db.insert(letters).values({
+    id: id("ltr"),
+    caseId,
+    userId: customerId,
+    templateKey: "debt_validation",
+    subject: template.subject,
+    bodyHtml: html,
+    status: "pending_approval",
+    citationsJson: ["fdcpa-809-validation", "reg-f-1006-34"],
+    toName: "Acme Recovery LLC",
+    toStreet: "100 Collection Way",
+    toCity: "Chicago",
+    toState: "IL",
+    toZip: "60601",
+  });
+
+  await db.insert(reminders).values({
+    id: id("rem"),
+    userId: customerId,
+    caseId,
+    title: "Check for collector reply (30-day validation window)",
+    dueAt: new Date(Date.now() + 30 * 86400_000).toISOString(),
+  });
+
+  await db.insert(timelineEvents).values([
+    {
+      id: id("evt"),
       userId: customerId,
-      templateKey: "debt_validation",
-      subject: template.subject,
-      bodyHtml: html,
-      status: "pending_approval",
-      toName: "Acme Recovery LLC",
-      toStreet: "100 Collection Way",
-      toCity: "Chicago",
-      toState: "IL",
-      toZip: "60601",
-    })
-    .run();
-
-  db.insert(reminders)
-    .values({
-      id: id("rem"),
+      caseId,
+      kind: "case_created",
+      title: "Demo case opened",
+      detail: "Seeded fictional medical collection dispute.",
+    },
+    {
+      id: id("evt"),
       userId: customerId,
       caseId,
-      title: "Check for collector reply",
-      dueAt: new Date(Date.now() + 14 * 86400_000).toISOString(),
-    })
-    .run();
-
-  db.insert(timelineEvents)
-    .values([
-      {
-        id: id("evt"),
-        userId: customerId,
-        caseId,
-        kind: "case_created",
-        title: "Demo case opened",
-        detail: "Seeded fictional medical collection dispute.",
-      },
-      {
-        id: id("evt"),
-        userId: customerId,
-        caseId,
-        kind: "document_processed",
-        title: "Collection notice processed",
-        detail: "Mock classification: collection_notice",
-      },
-      {
-        id: id("evt"),
-        userId: customerId,
-        caseId,
-        kind: "letter_drafted",
-        title: "Validation letter awaiting approval",
-        detail: "Customer should review before sandbox send.",
-      },
-    ])
-    .run();
-
-  db.insert(exceptions)
-    .values({
-      id: id("exc"),
-      caseId,
+      kind: "document_processed",
+      title: "Collection notice processed",
+      detail: "Mock classification: collection_notice",
+    },
+    {
+      id: id("evt"),
       userId: customerId,
-      severity: "low",
-      title: "Demo: welcome exception",
-      detail: "Sample exception so the admin queue is not empty on first login.",
-    })
-    .run();
+      caseId,
+      kind: "letter_drafted",
+      title: "Validation letter awaiting approval",
+      detail: "Customer should review before sandbox send.",
+    },
+  ]);
 
-  db.insert(featureFlags)
+  await db.insert(exceptions).values({
+    id: id("exc"),
+    caseId,
+    userId: customerId,
+    severity: "low",
+    title: "Demo: welcome exception",
+    detail: "Sample exception so the admin queue is not empty on first login.",
+  });
+
+  await db
+    .insert(featureFlags)
     .values({
       key: "billing_enabled",
-      enabled: false,
+      enabled: 0,
       description: "Production charging disabled",
     })
     .onConflictDoUpdate({
       target: featureFlags.key,
-      set: { enabled: false },
-    })
-    .run();
+      set: { enabled: 0 },
+    });
 
-  console.log("Demo seed complete");
+  console.log("Demo seed complete (synthetic data only)");
   console.log("Admin:   ", adminEmail, " / ChangeMe-Admin-2026");
   console.log("Customer:", customerEmail, " / ChangeMe-Customer-2026");
 }

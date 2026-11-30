@@ -13,13 +13,13 @@ import { id } from "@/lib/ids";
 const schema = z.object({ email: z.string().email() });
 
 export async function POST(req: Request) {
-  ensureBooted();
+  await ensureBooted();
   const body = schema.safeParse(await req.json());
   if (!body.success) {
     return NextResponse.json({ error: "Invalid email" }, { status: 400 });
   }
 
-  const db = getDb();
+  const db = await getDb();
   const email = body.data.email.toLowerCase().trim();
   const rows = await db.select().from(users).where(eq(users.email, email)).limit(1);
   const user = rows[0];

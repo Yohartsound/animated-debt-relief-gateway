@@ -9,10 +9,10 @@ import { getDb } from "@/lib/db/client";
 import { cases } from "@/lib/db/schema";
 
 export default async function CasesPage() {
-  ensureBooted();
+  await ensureBooted();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  const db = getDb();
+  const db = await getDb();
   const rows = await db
     .select()
     .from(cases)

@@ -6,8 +6,8 @@ import { getDb } from "@/lib/db/client";
 import { exceptions } from "@/lib/db/schema";
 
 export default async function AdminExceptionsPage() {
-  ensureBooted();
-  const db = getDb();
+  await ensureBooted();
+  const db = await getDb();
   const rows = await db.select().from(exceptions).orderBy(desc(exceptions.createdAt));
 
   return (

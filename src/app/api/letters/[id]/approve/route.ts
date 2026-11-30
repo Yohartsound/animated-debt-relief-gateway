@@ -12,11 +12,11 @@ export async function POST(
   _req: Request,
   ctx: { params: Promise<{ id: string }> },
 ) {
-  ensureBooted();
+  await ensureBooted();
   try {
     const user = await requireUser();
     const { id: letterId } = await ctx.params;
-    const db = getDb();
+    const db = await getDb();
     const rows = await db.select().from(letters).where(eq(letters.id, letterId)).limit(1);
     const letter = rows[0];
     if (!letter || letter.userId !== user.id) {

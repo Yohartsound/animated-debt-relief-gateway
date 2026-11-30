@@ -15,14 +15,17 @@
     "jobs:tick": "tsx scripts/tick-once.ts"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@supabase/supabase-js": "^2.119.2",
     "bcryptjs": "^3.0.3",
-    "better-sqlite3": "^13.2.0",
     "date-fns": "^4.4.0",
     "drizzle-orm": "^0.45.4",
     "jose": "^6.2.18",
     "nanoid": "^6.0.2",
     "next": "16.4.6",
     "pdf-lib": "^1.17.1",
+    "pg": "^8.23.1",
+    "postgres": "^4.2.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "uuid": "^14.0.3",
@@ -31,8 +34,7 @@
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/bcryptjs": "^2.4.6",
-    "@types/better-sqlite3": "^9.6.0",
-    "@types/node": "^20",
+    "@types/node": "^20.19.43",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/uuid": "^10.0.0",

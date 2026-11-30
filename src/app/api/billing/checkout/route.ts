@@ -7,18 +7,18 @@ import { featureFlags } from "@/lib/db/schema";
 import { getEnv } from "@/lib/env";
 
 export async function POST() {
-  ensureBooted();
+  await ensureBooted();
   try {
     await requireUser();
     const env = getEnv();
-    const db = getDb();
+    const db = await getDb();
     const flag = await db
       .select()
       .from(featureFlags)
       .where(eq(featureFlags.key, "billing_enabled"))
       .limit(1);
 
-    const enabled = Boolean(flag[0]?.enabled) && env.BILLING_ENABLED;
+    const enabled = flag[0]?.enabled === 1 && env.BILLING_ENABLED;
     if (!enabled) {
       return NextResponse.json(
         {

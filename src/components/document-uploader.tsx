@@ -31,6 +31,17 @@ export function DocumentUploader() {
   return (
     <form className="panel space-y-4 p-5" onSubmit={onSubmit}>
       <label className="field">
+        <span>Document type</span>
+        <select name="classification" defaultValue="unclassified">
+          <option value="credit_report">Credit report</option>
+          <option value="collection_notice">Collection notice</option>
+          <option value="account_statement">Account statement</option>
+          <option value="correspondence">Correspondence</option>
+          <option value="evidence">Evidence</option>
+          <option value="unclassified">Unclassified</option>
+        </select>
+      </label>
+      <label className="field">
         <span>Upload a notice, report, or evidence file</span>
         <input name="file" type="file" required accept=".pdf,.png,.jpg,.jpeg,.txt,.csv" />
       </label>
