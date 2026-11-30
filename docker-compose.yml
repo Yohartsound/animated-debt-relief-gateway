@@ -1,0 +1,22 @@
+# Optional Postgres + app profile for production-like local runs.
+# The default demo uses SQLite and does not require Docker.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: aga
+      POSTGRES_PASSWORD: aga
+      POSTGRES_DB: aga_dispute_desk
+    ports:
+      - "5432:5432"
+    volumes:
+      - aga_pg:/var/lib/postgresql/data
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+volumes:
+  aga_pg:

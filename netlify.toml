@@ -1,0 +1,19 @@
+# Prefer Vercel for this stack (durable Postgres + cron). Netlify previews are
+# ephemeral demos only — not a production host. Disconnect unused Netlify sites
+# to clear red deploy-preview checks on the PR.
+# Docs: https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  DEMO_MODE = "true"
+  BILLING_ENABLED = "false"
+  # Preview-only session material (not a customer production secret).
+  SESSION_SECRET = "netlify-preview-session-secret-change-in-dashboard"
+  # DOCUMENT_ENCRYPTION_KEY intentionally unset — app derives an ephemeral preview key when NETLIFY=true.
+
+[functions]
+  node_bundler = "nft"
