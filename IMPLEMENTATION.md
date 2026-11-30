@@ -21,7 +21,7 @@ Status legend:
 | **5 Case mgmt + assistant** | Implemented | Persistent cases, timeline, grounded assistant (mock/OpenAI); no fabricated progress claims in prompts |
 | **6 Adapters + admin** | Implemented stubs | OpenAI/Lob/Resend/Stripe adapters + `.env.example`; billing disabled; admin Legal KB / Analytics / Security (MFA stub) |
 | **7 Security + compliance** | Partial Implemented, Tested | Rate limits, gates, crypto tests; counsel compliance pack in Project store — **not** counsel-approved |
-| **8 Synthetic demo** | In progress | Seed demo users; browser preview + screenshots target Project store `media/` |
+| **8 Synthetic demo** | Implemented (local + publish proposed) | Seeded demo; screenshots in Project store `media/`; Cursor publish proposed as `aga-dispute-desk` (awaiting owner confirm — not live until confirmed). Simulated features remain non-production. |
 
 ## Feature matrix
 
